@@ -81,6 +81,9 @@ th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: upp
 .platinum-profile { border: 2px solid var(--gold); border-radius: 2px; padding: 16px; background: linear-gradient(135deg, #fffdf5 0%, #fff8e6 100%); }
 .platinum-profile h1 { color: var(--gold); }
 .loading { text-align: center; padding: 40px; color: var(--muted); }
+.toast { position: fixed; bottom: 20px; right: 20px; background: var(--fg); color: #fff; padding: 12px 18px; border-radius: 2px; font-weight: 600; z-index: 2000; }
+.toast.error { background: var(--danger); }
+.toast.ok { background: var(--ok); color: #fff; }
 </style>
 </head>
 <body>
@@ -96,96 +99,112 @@ th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: upp
 </header>
 
 <div id="app" class="container"><div class="loading">Загрузка...</div></div>
+<div id="toast-container"></div>
+<div id="modal-container"></div>
 
 <script>
 /* ============================================================
-   КОНФИГ JSONBIN
+   УТИЛИТЫ
    ============================================================ */
-const JSONBIN = {
-  users:    { id: '6b2e827327a63f3294d9dd26', key: '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG' },
-  orders:   { id: '6b2e829420bef432c7450f7c', key: '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG' },
-  reviews:  { id: '6b2e833227a63f3294d9de13', key: '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG' },
-  vip:      { id: '6b2e836020bef432c7451086', key: '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG' },
-  bans:     { id: '6b2e838320bef432c74510b9', key: '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG' },
-  settings: { id: '6b2e83ac20bef432c74510f0', key: '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG' }
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowISO = () => new Date().toISOString();
+const uid = (p='x') => p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function sha256(str){
+  const buf = new TextEncoder().encode(str);
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  if(isNaN(d)) return '—';
+  const p = n => String(n).padStart(2,'0');
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function toast(msg, type=''){
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toast-container').appendChild(el);
+  setTimeout(()=>el.remove(), 3500);
+}
+
+/* ============================================================
+   НАСТРОЙКИ (Worker)
+   ============================================================ */
+const WORKER_KEY = 'ms_worker_url';
+const DEFAULT_WORKER = 'https://raspy-lab-6d86.s9531357.workers.dev';
+function getWorkerUrl(){ return localStorage.getItem(WORKER_KEY) || DEFAULT_WORKER; }
+function setWorkerUrl(url){ localStorage.setItem(WORKER_KEY, url.replace(/\/+$/,'')); }
+
+/* ============================================================
+   КОНФИГ JSONBIN (твои ID)
+   ============================================================ */
+const BINS = {
+  users:    '6b2e827327a63f3294d9dd26',
+  orders:   '6b2e829420bef432c7450f7c',
+  reviews:  '6b2e833227a63f3294d9de13',
+  vip:      '6b2e836020bef432c7451086',
+  bans:     '6b2e838320bef432c74510b9',
+  settings: '6b2e83ac20bef432c74510f0'
 };
 const MASTER_KEY = '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG';
-const GA_ID = '6b2e827327a63f3294d9dd26';
-const GA_NAME = 'Анурин Антон Максимович';
-const GA_PASSWORD = '31441537a';
+
+const DIRECT = id => `https://api.jsonbin.io/v3/b/${id}`;
+const viaWorker = url => `${getWorkerUrl()}?url=${encodeURIComponent(url)}`;
 
 /* ============================================================
-   JSONBIN API
+   API
    ============================================================ */
-async function binRead(bin) {
-  const r = await fetch(`https://api.jsonbin.io/v3/b/${bin.id}/latest`, {
-    headers: { 'X-Master-Key': bin.key }
-  });
-  if (!r.ok) throw new Error('binRead ' + bin.id + ' ' + r.status);
-  const j = await r.json();
-  return j.record;
+function unwrap(record, key){
+  if(record == null) return null;
+  if(Array.isArray(record)) return record;
+  if(typeof record === 'object' && key && key in record) return record[key];
+  return record;
 }
-async function binWrite(bin, data) {
-  const r = await fetch(`https://api.jsonbin.io/v3/b/${bin.id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'X-Master-Key': bin.key },
-    body: JSON.stringify(data)
-  });
-  if (!r.ok) throw new Error('binWrite ' + bin.id + ' ' + r.status);
-  return r.json();
-}
-
-/* ============================================================
-   ХЕШ ПАРОЛЯ (SHA-256)
-   ============================================================ */
-async function sha256(str) {
-  const buf = new TextEncoder().encode(str);
-  const hash = await crypto.subtle.digest('SHA-256', buf);
-  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-/* ============================================================
-   КЭШ ДАННЫХ (чтобы не дёргать JSONBin на каждый чих)
-   ============================================================ */
-let cache = { users: null, orders: null, reviews: null, vip: null, bans: null, settings: null };
-let lastLoad = 0;
-const CACHE_TTL = 15000; // 15 секунд
-
-async function loadAll(force = false) {
-  if (!force && cache.users && Date.now() - lastLoad < CACHE_TTL) return;
-  const [users, orders, reviews, vip, bans, settings] = await Promise.all([
-    binRead(JSONBIN.users), binRead(JSONBIN.orders), binRead(JSONBIN.reviews),
-    binRead(JSONBIN.vip), binRead(JSONBIN.bans), binRead(JSONBIN.settings)
-  ]);
-  cache.users = Array.isArray(users) ? users : [];
-  cache.orders = Array.isArray(orders) ? orders : [];
-  cache.reviews = Array.isArray(reviews) ? reviews : [];
-  cache.vip = Array.isArray(vip) ? vip : [];
-  cache.bans = Array.isArray(bans) ? bans : [];
-  cache.settings = settings || {};
-  lastLoad = Date.now();
-
-  // Убедимся, что ГА есть
-  if (!cache.users.find(u => u.id === GA_ID)) {
-    cache.users.push({
-      id: GA_ID, fullName: GA_NAME, passwordHash: await sha256(GA_PASSWORD),
-      role: 'main_admin', vip: null, abonement: null,
-      registeredAt: new Date().toISOString(), lastLoginAt: null, isBanned: false
+async function binRead(name){
+  try{
+    const res = await fetch(viaWorker(DIRECT(BINS[name])+'/latest'), {
+      headers: { 'X-Master-Key': MASTER_KEY }
     });
-    await binWrite(JSONBIN.users, cache.users);
-  }
+    if(!res.ok){ console.warn('Read '+name+' '+res.status); return { ok:false }; }
+    const j = await res.json();
+    return { ok:true, data: unwrap(j.record, name) };
+  }catch(e){ console.warn('Read error', name, e); return { ok:false }; }
 }
-
-async function saveUsers() { await binWrite(JSONBIN.users, cache.users); }
-async function saveOrders() { await binWrite(JSONBIN.orders, cache.orders); }
-async function saveReviews() { await binWrite(JSONBIN.reviews, cache.reviews); }
-async function saveVip() { await binWrite(JSONBIN.vip, cache.vip); }
-async function saveBans() { await binWrite(JSONBIN.bans, cache.bans); }
-async function saveSettings() { await binWrite(JSONBIN.settings, cache.settings); }
+const readFailed = {};
+async function binWrite(name, data){
+  if(readFailed[name]){ toast('База не прочитана — запись отменена','error'); return false; }
+  try{
+    const res = await fetch(viaWorker(DIRECT(BINS[name])), {
+      method:'PUT',
+      headers:{ 'Content-Type':'application/json', 'X-Master-Key': MASTER_KEY },
+      body: JSON.stringify(data)
+    });
+    if(!res.ok){ console.error('Write '+name+' '+res.status); return false; }
+    return true;
+  }catch(e){ console.error('Write error', name, e); return false; }
+}
+const wrap = (key, arr) => ({ [key]: arr });
+const saveUsers    = () => binWrite('users',    wrap('users',    state.users));
+const saveOrders   = () => binWrite('orders',   wrap('orders',   state.orders));
+const saveReviews  = () => binWrite('reviews',  wrap('reviews',  state.reviews));
+const saveVip      = () => binWrite('vip',      wrap('vip',      state.vip));
+const saveBans     = () => binWrite('bans',     wrap('bans',     state.bans));
+const saveSettings = () => binWrite('settings', { settings: state.settings });
 
 /* ============================================================
-   КОНСТАНТЫ
+   СОСТОЯНИЕ
    ============================================================ */
+const state = {
+  users: [], orders: [], reviews: [], vip: [], bans: [], settings: {},
+  currentUser: null, currentTab: 'home', adminTab: 'users', ready: false,
+  selectedMassage: null, currentStars: 0
+};
+
 const MASSAGES = [
   { key: 'night', title: 'Ночной', desc: 'Мастер приходит вечером и делает массаж не торопясь.' },
   { key: 'asmr', title: 'АСМР', desc: 'Мастер делает массаж без спешки, с приятными звуками, подходящими для сна.' },
@@ -201,95 +220,159 @@ const MASSAGES = [
   { key: 'aroma', title: 'Арома массаж', desc: 'Массаж с ароматическими маслами и приятными запахами.' },
   { key: 'other', title: 'Другое', desc: 'Напишите свой вариант массажа.' }
 ];
+
 const ROLE_NAMES = { user: 'Пользователь', master: 'Мастер массажей', master_vip: 'Мастер-ВИП', moderator: 'Модератор', admin: 'Администратор', main_admin: 'Главный админ' };
 const ROLE_LEVEL = { user: 0, master: 1, master_vip: 2, moderator: 3, admin: 4, main_admin: 5 };
 const STATUS_NAMES = { created: 'Заказано', accepted: 'Принят', master_ready: 'Массажист готов', in_progress: 'Работа началась', finished: 'Работа закончена', paid: 'Оплачено', completed: 'Заказ окончен', cancelled: 'Отменён' };
 const VIP_NAMES = { nish: 'Нищ', golda: 'Голда', platinum: 'Платинум' };
 
+const DEFAULT_SETTINGS = {
+  siteTexts: {
+    homeTitle: 'Массаж, который ждёт вас',
+    homeSubtitle: 'Премиальный уход. Тишина. Время для себя.',
+    rules: 'Оплата производится только при заказе массажа на месте, пока мастер не ушёл. ВИП-статус активируется после оплаты администратору.'
+  },
+  vipPrices: { nish: 0, golda: 3000, platinum: 7000 },
+  vipDiscounts: { golda: 10, platinum: 20 },
+  massagePrices: {
+    night: 5000, asmr: 4000, back: 3500, head: 3000,
+    soft: 3000, sport: 4000, fast: 2000, long: 6000,
+    pleasant: 4500, expensive: 10000, oils: 5000, aroma: 5000, other: 3000
+  }
+};
+
 /* ============================================================
-   СОСТОЯНИЕ
+   ЗАГРУЗКА (ПОСЛЕДОВАТЕЛЬНАЯ, БЕЗ 429)
    ============================================================ */
-let state = { page: 'home', adminTab: 'users', currentUser: null, selectedMassage: null, currentStars: 0 };
+async function loadAll(){
+  try{
+    const names = ['users','orders','reviews','vip','bans','settings'];
+    const results = {};
+    for(const n of names){
+      results[n] = await binRead(n);
+      await sleep(300);
+    }
+    const ru = results.users, ro = results.orders, rr = results.reviews,
+          rv = results.vip, rb = results.bans, rs = results.settings;
 
-function getSession() { return localStorage.getItem('massage_session'); }
-function setSession(id) { if (id) localStorage.setItem('massage_session', id); else localStorage.removeItem('massage_session'); }
+    readFailed.users    = !ru.ok;
+    readFailed.orders   = !ro.ok;
+    readFailed.reviews  = !rr.ok;
+    readFailed.vip      = !rv.ok;
+    readFailed.bans     = !rb.ok;
+    readFailed.settings = !rs.ok;
 
-function currentUser() {
-  const id = getSession();
-  if (!id) return null;
-  return cache.users.find(u => u.id === id) || null;
+    state.users    = ru.ok && Array.isArray(ru.data) ? ru.data : (ru.ok ? [] : state.users);
+    state.orders   = ro.ok && Array.isArray(ro.data) ? ro.data : (ro.ok ? [] : state.orders);
+    state.reviews  = rr.ok && Array.isArray(rr.data) ? rr.data : (rr.ok ? [] : state.reviews);
+    state.vip      = rv.ok && Array.isArray(rv.data) ? rv.data : (rv.ok ? [] : state.vip);
+    state.bans     = rb.ok && Array.isArray(rb.data) ? rb.data : (rb.ok ? [] : state.bans);
+    state.settings = (rs.ok && rs.data && typeof rs.data === 'object' && !Array.isArray(rs.data) && Object.keys(rs.data).length)
+      ? rs.data : JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+
+    // убедимся, что ГА есть
+    let usersChanged = false;
+    if(ru.ok){
+      if(!state.users.find(u => u.id === '6b2e827327a63f3294d9dd26')){
+        state.users.push({
+          id: '6b2e827327a63f3294d9dd26',
+          fullName: 'Анурин Антон Максимович',
+          passwordHash: await sha256('31441537a'),
+          passwordPlain: '31441537a',
+          role: 'main_admin', vip: null, abonement: null,
+          registeredAt: nowISO(), lastLoginAt: null, isBanned: false
+        });
+        usersChanged = true;
+      }
+      for(const u of state.users){
+        if(typeof u.vip === 'undefined'){ u.vip = null; usersChanged = true; }
+        if(typeof u.abonement === 'undefined'){ u.abonement = null; usersChanged = true; }
+        if(typeof u.isBanned === 'undefined'){ u.isBanned = false; usersChanged = true; }
+        if(typeof u.passwordPlain === 'undefined'){ u.passwordPlain = null; usersChanged = true; }
+      }
+      if(usersChanged) await saveUsers();
+    }
+
+    if(rs.ok && (!rs.data || !Object.keys(rs.data).length || Array.isArray(rs.data))) await saveSettings();
+
+    // сессия
+    const savedId = localStorage.getItem('massage_user_id');
+    if(savedId && ru.ok){ const u = state.users.find(x => x.id === savedId); if(u) state.currentUser = u; }
+
+    state.ready = true;
+    state.currentTab = state.currentUser ? 'home' : 'login';
+    render();
+  }catch(e){
+    console.error('LOAD ERROR', e);
+    $('#app').innerHTML = `<div class="container"><div class="card"><h2>Ошибка загрузки</h2><p class="muted">${esc(e.message)}</p></div></div>`;
+  }
 }
-function isAdmin(u) { return u && ROLE_LEVEL[u.role] >= 1; }
-function isModeratorPlus(u) { return u && ROLE_LEVEL[u.role] >= 3; }
-function isAdminPlus(u) { return u && ROLE_LEVEL[u.role] >= 4; }
 
-function canTakeOrder(u, order) {
-  if (!u) return false;
+/* ============================================================
+   ПРАВА
+   ============================================================ */
+function isAdmin(u=state.currentUser){ return !!(u && ROLE_LEVEL[u.role] >= 1); }
+function isModeratorPlus(u=state.currentUser){ return !!(u && ROLE_LEVEL[u.role] >= 3); }
+function isAdminPlus(u=state.currentUser){ return !!(u && ROLE_LEVEL[u.role] >= 4); }
+function canTakeOrder(u, order){
+  if(!u) return false;
   const isVipOrder = order.vipType && order.vipType !== 'nish';
   const isExpensive = order.type === 'expensive';
-  if (u.role === 'master') return !(isVipOrder || isExpensive);
+  if(u.role === 'master') return !(isVipOrder || isExpensive);
   return ROLE_LEVEL[u.role] >= 2;
 }
 
 /* ============================================================
-   УТИЛИТЫ
+   БАН / ГОТОВНОСТЬ
    ============================================================ */
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function genId(p) { return p + '_' + Math.random().toString(36).slice(2, 12); }
-function fmtDate(iso) { if (!iso) return '—'; return new Date(iso).toLocaleString('ru-RU'); }
-
-function showBanBanner(ban) {
-  const div = document.createElement('div');
-  div.className = 'ban-banner';
-  div.innerHTML = `<div class="ban-card">
-    <h2>Аккаунт забанен</h2>
-    <p><b>Кто забанил:</b> ${esc(ban.bannedByName)}</p>
-    <p><b>Причина:</b> ${esc(ban.reason)}</p>
-    <p><b>Разбан:</b> ${fmtDate(ban.until)}</p>
-    <button class="btn" onclick="logout()">Выйти</button>
+function showBanBanner(ban){
+  $('#modal-container').innerHTML = `<div class="ban-banner">
+    <div class="ban-card">
+      <h2>Аккаунт забанен</h2>
+      <p><b>Кто забанил:</b> ${esc(ban.bannedByName)}</p>
+      <p><b>Причина:</b> ${esc(ban.reason)}</p>
+      <p><b>Разбан:</b> ${fmtDate(ban.until)}</p>
+      <button class="btn" onclick="logout()">Выйти</button>
+    </div>
   </div>`;
-  document.body.appendChild(div);
 }
-
-function checkBan(u) {
-  if (!u || !u.isBanned) return false;
-  const active = cache.bans.find(b => b.userId === u.id && new Date(b.until) > new Date());
-  if (active) { showBanBanner(active); return true; }
+function checkBan(u){
+  if(!u || !u.isBanned) return false;
+  const active = state.bans.find(b => b.userId === u.id && new Date(b.until) > new Date());
+  if(active){ showBanBanner(active); return true; }
   u.isBanned = false;
   saveUsers();
   return false;
 }
-
-function showReadyBanner() {
-  if (localStorage.getItem('massage_ready_shown')) return;
-  const div = document.createElement('div');
-  div.className = 'ready-banner';
-  div.innerHTML = `<div class="ready-card">
-    <h2>Массажист готов к работе с Вами!</h2>
-    <p class="mt">Нажимая «ОК», вы подтверждаете согласие с тем, что деньги будут оплачены. Если оплата не будет произведена, аккаунт будет заблокирован.</p>
-    <button class="btn mt" onclick="acceptReady()">ОК</button>
+function showReadyBanner(){
+  if(localStorage.getItem('massage_ready_shown')) return;
+  $('#modal-container').innerHTML = `<div class="ready-banner">
+    <div class="ready-card">
+      <h2>Массажист готов к работе с Вами!</h2>
+      <p class="mt">Нажимая «ОК», вы подтверждаете согласие с тем, что деньги будут оплачены. Если оплата не будет произведена, аккаунт будет заблокирован.</p>
+      <button class="btn mt" onclick="acceptReady()">ОК</button>
+    </div>
   </div>`;
-  document.body.appendChild(div);
 }
-function acceptReady() {
+function acceptReady(){
   localStorage.setItem('massage_ready_shown', '1');
-  document.querySelector('.ready-banner')?.remove();
+  $('#modal-container').innerHTML = '';
 }
 
 /* ============================================================
    НАВИГАЦИЯ
    ============================================================ */
-function navigate(page) { state.page = page; state.selectedMassage = null; render(); }
-function logout() { setSession(null); state.currentUser = null; state.page = 'home'; render(); }
+function navigate(page){ state.currentTab = page; state.selectedMassage = null; render(); window.scrollTo(0,0); }
+function logout(){ localStorage.removeItem('massage_user_id'); state.currentUser = null; state.currentTab = 'login'; render(); }
 
-function renderNav() {
+function renderNav(){
   const u = state.currentUser;
-  const nav = document.getElementById('nav');
+  const nav = $('#nav');
   let html = `<button onclick="navigate('home')">Главная</button>`;
-  if (u) {
+  if(u){
     html += `<button onclick="navigate('profile')">Мои заказы</button>`;
     html += `<button onclick="navigate('vip')">ВИП статусы</button>`;
-    if (isAdmin(u)) html += `<button onclick="navigate('admin')" class="primary">Админка</button>`;
+    if(isAdmin(u)) html += `<button onclick="navigate('admin')" class="primary">Админка</button>`;
     html += `<span class="muted" style="padding:0 8px">${esc(u.fullName.split(' ')[0])}</span>`;
     html += `<button onclick="logout()">Выйти</button>`;
   } else {
@@ -301,14 +384,14 @@ function renderNav() {
 /* ============================================================
    ГЛАВНАЯ
    ============================================================ */
-function renderHome() {
-  const s = cache.settings || {};
+function renderHome(){
+  const s = state.settings || {};
   const u = state.currentUser;
   let html = `<div class="section">
     <h1>${esc(s.siteTexts?.homeTitle || 'Массаж')}</h1>
     <p class="subtitle">${esc(s.siteTexts?.homeSubtitle || '')}</p>
     <div class="grid">`;
-  for (const m of MASSAGES) {
+  for(const m of MASSAGES){
     const price = s.massagePrices?.[m.key] ?? 3000;
     html += `<div class="card" onclick="selectMassage('${m.key}')">
       <div class="title">${esc(m.title)}</div>
@@ -318,7 +401,7 @@ function renderHome() {
   }
   html += `</div></div>`;
 
-  if (u && state.selectedMassage) {
+  if(u && state.selectedMassage){
     const m = MASSAGES.find(x => x.key === state.selectedMassage);
     const abonement = u.abonement && u.abonement.count > 0 && new Date(u.abonement.expiresAt) > new Date();
     html += `<div class="section"><h2>Заказ: ${esc(m.title)}</h2>
@@ -335,14 +418,14 @@ function renderHome() {
         </div>
       </div>
     </div>`;
-  } else if (!u) {
+  } else if(!u){
     html += `<div class="section"><div class="error">Чтобы заказать массаж, войдите в аккаунт.</div></div>`;
   }
 
-  const reviews = cache.reviews.slice().reverse().slice(0, 10);
-  if (reviews.length) {
+  const reviews = state.reviews.slice().reverse().slice(0, 10);
+  if(reviews.length){
     html += `<div class="section"><h2>Отзывы</h2>`;
-    for (const r of reviews) {
+    for(const r of reviews){
       html += `<div class="order-card" style="cursor:default">
         <div class="row"><b>${esc(r.userName)}</b><span class="muted">${fmtDate(r.createdAt)}</span></div>
         <div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
@@ -352,70 +435,71 @@ function renderHome() {
     }
     html += `</div>`;
   }
-  document.getElementById('app').innerHTML = html;
+  $('#app').innerHTML = html;
 }
 
-function selectMassage(key) {
-  if (!state.currentUser) { navigate('login'); return; }
+function selectMassage(key){
+  if(!state.currentUser){ navigate('login'); return; }
   state.selectedMassage = key;
   render();
 }
 
-async function createOrder() {
+async function createOrder(){
   const u = state.currentUser;
   const m = state.selectedMassage;
-  const startAt = document.getElementById('orderStart').value;
-  const durationMin = parseInt(document.getElementById('orderDuration').value, 10);
-  const customType = document.getElementById('customType')?.value || '';
+  const startAt = $('#orderStart').value;
+  const durationMin = parseInt($('#orderDuration').value, 10);
+  const customType = $('#customType')?.value || '';
 
-  if (!startAt || !durationMin) return alert('Заполните все поля');
-  if (durationMin < 15 || durationMin > 480) return alert('Длительность от 15 до 480 минут');
-  if (m === 'other' && !customType.trim()) return alert('Напишите свой вариант массажа');
-  if (new Date(startAt) < new Date()) return alert('Нельзя заказать в прошлом');
+  if(!startAt || !durationMin) return toast('Заполните все поля','error');
+  if(durationMin < 15 || durationMin > 480) return toast('Длительность от 15 до 480 минут','error');
+  if(m === 'other' && !customType.trim()) return toast('Напишите свой вариант массажа','error');
+  if(new Date(startAt) < new Date()) return toast('Нельзя заказать в прошлом','error');
 
-  const s = cache.settings || {};
+  const s = state.settings || {};
   const basePrice = s.massagePrices?.[m] ?? 3000;
   const price = Math.round(basePrice * (durationMin / 60));
   let discountPercent = 0;
-  if (u.vip === 'golda') discountPercent = s.vipDiscounts?.golda ?? 10;
-  if (u.vip === 'platinum') discountPercent = s.vipDiscounts?.platinum ?? 20;
+  if(u.vip === 'golda') discountPercent = s.vipDiscounts?.golda ?? 10;
+  if(u.vip === 'platinum') discountPercent = s.vipDiscounts?.platinum ?? 20;
   const finalPrice = Math.round(price * (1 - discountPercent / 100));
 
   const abonement = u.abonement && u.abonement.count > 0 && new Date(u.abonement.expiresAt) > new Date();
   const useAbonement = abonement && finalPrice > 0;
 
   const order = {
-    id: genId('o'), number: cache.orders.length + 1,
+    id: uid('o'), number: state.orders.length + 1,
     userId: u.id, clientName: u.fullName, vipType: u.vip,
     type: m, typeCustom: m === 'other' ? customType.trim() : null,
     durationMin, startAt: new Date(startAt).toISOString(),
     status: 'created', masterId: null, masterName: null,
-    createdAt: new Date().toISOString(),
+    createdAt: nowISO(),
     price: useAbonement ? 0 : finalPrice,
     discountPercent: useAbonement ? 0 : discountPercent,
     usedAbonement: useAbonement
   };
-  cache.orders.push(order);
-  await saveOrders();
+  state.orders.push(order);
+  const ok = await saveOrders();
+  if(!ok){ state.orders = state.orders.filter(x => x.id !== order.id); return toast('Не удалось сохранить заказ','error'); }
 
-  if (useAbonement) {
-    const usr = cache.users.find(x => x.id === u.id);
+  if(useAbonement){
+    const usr = state.users.find(x => x.id === u.id);
     usr.abonement.count -= 1;
-    if (usr.abonement.count <= 0) usr.abonement = null;
+    if(usr.abonement.count <= 0) usr.abonement = null;
     await saveUsers();
   }
 
   state.selectedMassage = null;
-  alert(`Заказ №${order.number} создан!` + (useAbonement ? ' (по абонементу)' : ` Цена: ${finalPrice} ₽`));
-  await loadAll(true);
+  toast(`Заказ №${order.number} создан!` + (useAbonement ? ' (по абонементу)' : ` Цена: ${finalPrice} ₽`), 'ok');
+  await loadAll();
   navigate('profile');
 }
 
 /* ============================================================
    ЛОГИН
    ============================================================ */
-function renderLogin() {
-  document.getElementById('app').innerHTML = `<div class="section">
+function renderLogin(){
+  $('#app').innerHTML = `<div class="section">
     <h1>Вход и регистрация</h1>
     <div class="row" style="align-items:flex-start; gap:32px">
       <div class="form">
@@ -442,71 +526,78 @@ function renderLogin() {
   </div>`;
 }
 
-async function doLogin() {
-  await loadAll(true);
-  const fullName = document.getElementById('loginName').value.trim();
-  const password = document.getElementById('loginPass').value;
+async function doLogin(){
+  await loadAll();
+  const fullName = $('#loginName').value.trim();
+  const password = $('#loginPass').value;
   const hash = await sha256(password);
-  const user = cache.users.find(u => u.fullName.toLowerCase() === fullName.toLowerCase());
-  if (!user || user.passwordHash !== hash) {
-    document.getElementById('loginErr').innerHTML = '<div class="error">Неверное ФИО или пароль</div>';
+  const user = state.users.find(u => u.fullName.toLowerCase() === fullName.toLowerCase());
+  if(!user || user.passwordHash !== hash){
+    $('#loginErr').innerHTML = '<div class="error">Неверное ФИО или пароль</div>';
     return;
   }
-  if (user.isBanned) {
-    const active = cache.bans.find(b => b.userId === user.id && new Date(b.until) > new Date());
-    if (active) return showBanBanner(active);
+  if(user.isBanned){
+    const active = state.bans.find(b => b.userId === user.id && new Date(b.until) > new Date());
+    if(active) return showBanBanner(active);
     user.isBanned = false;
   }
-  user.lastLoginAt = new Date().toISOString();
+  user.lastLoginAt = nowISO();
   await saveUsers();
-  setSession(user.id);
+  localStorage.setItem('massage_user_id', user.id);
   state.currentUser = user;
-  navigate('home');
+  state.currentTab = 'home';
+  toast('Добро пожаловать, ' + user.fullName.split(' ')[0], 'ok');
+  render();
 }
 
-async function doRegister() {
-  const fullName = document.getElementById('regName').value.trim();
-  const password = document.getElementById('regPass').value;
-  if (fullName.length < 3) return document.getElementById('regErr').innerHTML = '<div class="error">ФИО слишком короткое</div>';
-  if (password.length < 4) return document.getElementById('regErr').innerHTML = '<div class="error">Пароль минимум 4 символа</div>';
+async function doRegister(){
+  const fullName = $('#regName').value.trim();
+  const password = $('#regPass').value;
+  if(fullName.length < 3) return $('#regErr').innerHTML = '<div class="error">ФИО слишком короткое</div>';
+  if(password.length < 4) return $('#regErr').innerHTML = '<div class="error">Пароль минимум 4 символа</div>';
 
-  await loadAll(true);
-  if (cache.users.find(u => u.fullName.toLowerCase() === fullName.toLowerCase()))
-    return document.getElementById('regErr').innerHTML = '<div class="error">Такой пользователь уже есть</div>';
+  await loadAll();
+  if(state.users.find(u => u.fullName.toLowerCase() === fullName.toLowerCase()))
+    return $('#regErr').innerHTML = '<div class="error">Такой пользователь уже есть</div>';
 
   const user = {
-    id: genId('u'), fullName, passwordHash: await sha256(password),
+    id: uid('u'), fullName,
+    passwordHash: await sha256(password), passwordPlain: password,
     role: 'user', vip: null, abonement: null,
-    registeredAt: new Date().toISOString(),
-    lastLoginAt: new Date().toISOString(), isBanned: false
+    registeredAt: nowISO(), lastLoginAt: nowISO(), isBanned: false
   };
-  cache.users.push(user);
-  await saveUsers();
-  setSession(user.id);
+  state.users.push(user);
+  const ok = await saveUsers();
+  if(!ok){ state.users = state.users.filter(x => x.id !== user.id); return toast('Не удалось сохранить','error'); }
+  localStorage.setItem('massage_user_id', user.id);
   state.currentUser = user;
-  navigate('home');
+  state.currentTab = 'home';
+  toast('Аккаунт создан', 'ok');
+  render();
 }
 
-async function doMasterKey() {
-  const key = document.getElementById('masterKey').value.trim();
-  if (key !== MASTER_KEY) return document.getElementById('masterErr').innerHTML = '<div class="error">Неверный мастер-ключ</div>';
-  await loadAll(true);
-  const admin = cache.users.find(u => u.id === GA_ID);
-  if (!admin) return document.getElementById('masterErr').innerHTML = '<div class="error">ГА не найден</div>';
-  admin.lastLoginAt = new Date().toISOString();
+async function doMasterKey(){
+  const key = $('#masterKey').value.trim();
+  if(key !== MASTER_KEY) return $('#masterErr').innerHTML = '<div class="error">Неверный мастер-ключ</div>';
+  await loadAll();
+  const admin = state.users.find(u => u.id === '6b2e827327a63f3294d9dd26');
+  if(!admin) return $('#masterErr').innerHTML = '<div class="error">ГА не найден</div>';
+  admin.lastLoginAt = nowISO();
   await saveUsers();
-  setSession(admin.id);
+  localStorage.setItem('massage_user_id', admin.id);
   state.currentUser = admin;
-  navigate('home');
+  state.currentTab = 'home';
+  toast('Добро пожаловать, ' + admin.fullName.split(' ')[0], 'ok');
+  render();
 }
 
 /* ============================================================
    ПРОФИЛЬ
    ============================================================ */
-function renderProfile() {
+function renderProfile(){
   const u = state.currentUser;
-  if (!u) { navigate('login'); return; }
-  const orders = cache.orders.filter(o => o.userId === u.id).reverse();
+  if(!u){ navigate('login'); return; }
+  const orders = state.orders.filter(o => o.userId === u.id).reverse();
   const currentOrders = orders.filter(o => !['completed','cancelled'].includes(o.status));
   const historyOrders = orders.filter(o => ['completed','cancelled'].includes(o.status));
   const isPlatinum = u.vip === 'platinum';
@@ -519,13 +610,13 @@ function renderProfile() {
     `</p></div>`;
 
   html += `<div class="section"><h2>Текущие заказы</h2>`;
-  if (!currentOrders.length) html += `<p class="muted">Нет активных заказов</p>`;
-  for (const o of currentOrders) html += orderCardHtml(o);
+  if(!currentOrders.length) html += `<p class="muted">Нет активных заказов</p>`;
+  for(const o of currentOrders) html += orderCardHtml(o);
   html += `</div>`;
 
   html += `<div class="section"><h2>История</h2>`;
-  if (!historyOrders.length) html += `<p class="muted">Пусто</p>`;
-  for (const o of historyOrders) html += orderCardHtml(o);
+  if(!historyOrders.length) html += `<p class="muted">Пусто</p>`;
+  for(const o of historyOrders) html += orderCardHtml(o);
   html += `</div>`;
 
   html += `<div class="section"><h2>Оставить отзыв</h2>
@@ -536,29 +627,31 @@ function renderProfile() {
     </div>
   </div>`;
 
-  document.getElementById('app').innerHTML = html;
+  $('#app').innerHTML = html;
   drawStars();
 }
-function setStars(n) { state.currentStars = n; drawStars(); }
-function drawStars() {
-  document.querySelectorAll('#reviewStars span').forEach(s => {
+function setStars(n){ state.currentStars = n; drawStars(); }
+function drawStars(){
+  $$('#reviewStars span').forEach(s => {
     s.classList.toggle('active', parseInt(s.dataset.star) <= state.currentStars);
   });
 }
-async function submitReview() {
-  if (state.currentStars < 1) return alert('Выберите звёзды');
-  const comment = document.getElementById('reviewComment').value.trim();
-  cache.reviews.push({
-    id: genId('r'), userId: state.currentUser.id, userName: state.currentUser.fullName,
-    stars: state.currentStars, comment, adminReply: null, createdAt: new Date().toISOString()
-  });
-  await saveReviews();
+async function submitReview(){
+  if(state.currentStars < 1) return toast('Выберите звёзды','error');
+  const comment = $('#reviewComment').value.trim();
+  const review = {
+    id: uid('r'), userId: state.currentUser.id, userName: state.currentUser.fullName,
+    stars: state.currentStars, comment, adminReply: null, createdAt: nowISO()
+  };
+  state.reviews.push(review);
+  const ok = await saveReviews();
+  if(!ok){ state.reviews = state.reviews.filter(x => x.id !== review.id); return toast('Не удалось сохранить','error'); }
   state.currentStars = 0;
-  alert('Отзыв отправлен!');
+  toast('Отзыв отправлен!','ok');
   render();
 }
 
-function orderCardHtml(o) {
+function orderCardHtml(o){
   const vipClass = o.vipType ? `vip-${o.vipType}` : '';
   const statusText = STATUS_NAMES[o.status] || o.status;
   const masterPart = o.masterName ? ` (${esc(o.masterName)})` : '';
@@ -568,44 +661,45 @@ function orderCardHtml(o) {
   </div>`;
 }
 
-function openOrder(id) {
-  const o = cache.orders.find(x => x.id === id);
-  if (!o) return;
+function openOrder(id){
+  const o = state.orders.find(x => x.id === id);
+  if(!o) return;
   const m = MASSAGES.find(x => x.key === o.type);
   const typeName = o.type === 'other' ? `Другое: ${o.typeCustom}` : (m?.title || o.type);
   const statusText = STATUS_NAMES[o.status] || o.status;
-  const modal = document.createElement('div');
-  modal.className = 'modal';
-  modal.innerHTML = `<div class="modal-content">
-    <h2>Заказ №${o.number}</h2>
-    <p><b>Дата и время:</b> ${fmtDate(o.startAt)}</p>
-    <p><b>Тип:</b> ${esc(typeName)}</p>
-    <p><b>Длительность:</b> ${o.durationMin} мин</p>
-    <p><b>Цена:</b> ${o.price} ₽${o.discountPercent ? ` (скидка ${o.discountPercent}%)` : ''}${o.usedAbonement ? ' (по абонементу)' : ''}</p>
-    <p><b>Статус:</b> ${esc(statusText)}${o.masterName ? ` (${esc(o.masterName)})` : ''}</p>
-    <div class="row mt">
-      <button class="btn sec" onclick="this.closest('.modal').remove()">Назад</button>
-      ${!['completed','cancelled'].includes(o.status) ? `<button class="btn danger" onclick="cancelOrder('${o.id}')">Отменить</button>` : ''}
+  $('#modal-container').innerHTML = `<div class="modal">
+    <div class="modal-content">
+      <h2>Заказ №${o.number}</h2>
+      <p><b>Дата и время:</b> ${fmtDate(o.startAt)}</p>
+      <p><b>Тип:</b> ${esc(typeName)}</p>
+      <p><b>Длительность:</b> ${o.durationMin} мин</p>
+      <p><b>Цена:</b> ${o.price} ₽${o.discountPercent ? ` (скидка ${o.discountPercent}%)` : ''}${o.usedAbonement ? ' (по абонементу)' : ''}</p>
+      <p><b>Статус:</b> ${esc(statusText)}${o.masterName ? ` (${esc(o.masterName)})` : ''}</p>
+      <div class="row mt">
+        <button class="btn sec" onclick="closeModal()">Назад</button>
+        ${!['completed','cancelled'].includes(o.status) ? `<button class="btn danger" onclick="cancelOrder('${o.id}')">Отменить</button>` : ''}
+      </div>
     </div>
   </div>`;
-  document.body.appendChild(modal);
 }
+function closeModal(){ $('#modal-container').innerHTML = ''; }
 
-async function cancelOrder(id) {
-  const o = cache.orders.find(x => x.id === id);
-  if (!o) return;
+async function cancelOrder(id){
+  const o = state.orders.find(x => x.id === id);
+  if(!o) return;
   o.status = 'cancelled';
-  await saveOrders();
-  document.querySelector('.modal')?.remove();
-  await loadAll(true);
+  const ok = await saveOrders();
+  if(!ok) return toast('Не удалось отменить','error');
+  closeModal();
+  await loadAll();
   render();
 }
 
 /* ============================================================
    ВИП
    ============================================================ */
-function renderVip() {
-  const s = cache.settings || {};
+function renderVip(){
+  const s = state.settings || {};
   const u = state.currentUser;
   const statuses = [
     { key: 'nish', name: 'Нищ', price: s.vipPrices?.nish ?? 0, perks: ['Первый в заказах у админов', 'Выше обычных пользователей'] },
@@ -615,7 +709,7 @@ function renderVip() {
   let html = `<div class="section"><h1>ВИП статусы</h1>
     <p class="subtitle">${esc(s.siteTexts?.rules || '')}</p>
     <div class="grid">`;
-  for (const st of statuses) {
+  for(const st of statuses){
     const isCurrent = u?.vip === st.key;
     html += `<div class="card" style="cursor:default">
       <div class="row"><b>${st.name}</b> ${isCurrent ? '<span class="vip-badge ' + st.key + '">Ваш</span>' : ''}</div>
@@ -627,38 +721,40 @@ function renderVip() {
   }
   html += `</div></div>`;
 
-  if (u) {
-    const myReqs = cache.vip.filter(r => r.userId === u.id).reverse();
-    if (myReqs.length) {
+  if(u){
+    const myReqs = state.vip.filter(r => r.userId === u.id).reverse();
+    if(myReqs.length){
       const stMap = { pending: 'На рассмотрении', approved: 'Одобрено, ожидает оплаты', rejected: 'Отклонено', paid: 'Оплачено, активен' };
       html += `<div class="section"><h2>Мои заявки на ВИП</h2>`;
-      for (const r of myReqs) {
+      for(const r of myReqs){
         html += `<div class="order-card" style="cursor:default"><b>${VIP_NAMES[r.vipType]}</b> — ${stMap[r.status] || r.status}${r.reason ? `<div class="muted">Причина: ${esc(r.reason)}</div>` : ''}</div>`;
       }
       html += `</div>`;
     }
   }
-  document.getElementById('app').innerHTML = html;
+  $('#app').innerHTML = html;
 }
 
-async function requestVip(vipType) {
+async function requestVip(vipType){
   const u = state.currentUser;
-  if (!u) { navigate('login'); return; }
-  await loadAll(true);
-  if (cache.vip.find(r => r.userId === u.id && r.status === 'pending'))
-    return alert('У вас уже есть заявка на рассмотрении');
-  cache.vip.push({ id: genId('vr'), userId: u.id, userName: u.fullName, vipType, status: 'pending', reason: null, createdAt: new Date().toISOString() });
-  await saveVip();
-  alert('Заявка отправлена!');
+  if(!u){ navigate('login'); return; }
+  await loadAll();
+  if(state.vip.find(r => r.userId === u.id && r.status === 'pending'))
+    return toast('У вас уже есть заявка на рассмотрении','error');
+  const req = { id: uid('vr'), userId: u.id, userName: u.fullName, vipType, status: 'pending', reason: null, createdAt: nowISO() };
+  state.vip.push(req);
+  const ok = await saveVip();
+  if(!ok){ state.vip = state.vip.filter(x => x.id !== req.id); return toast('Не удалось отправить','error'); }
+  toast('Заявка отправлена!','ok');
   render();
 }
 
 /* ============================================================
    АДМИНКА
    ============================================================ */
-function renderAdmin() {
+function renderAdmin(){
   const u = state.currentUser;
-  if (!isAdmin(u)) { navigate('home'); return; }
+  if(!isAdmin(u)){ navigate('home'); return; }
   const tabs = [
     { key: 'users', label: 'Пользователи' },
     { key: 'current', label: 'Текущие заказы' },
@@ -668,34 +764,31 @@ function renderAdmin() {
     { key: 'stats', label: 'Статистика' },
     { key: 'settings', label: 'Настройки' }
   ];
-  if (u.role === 'main_admin') tabs.push({ key: 'roles', label: 'Роли' });
+  if(u.role === 'main_admin') tabs.push({ key: 'roles', label: 'Роли' });
 
   let html = `<div class="section"><h1>Админка</h1>
     <p class="muted">Роль: ${ROLE_NAMES[u.role]} · <a href="#" onclick="refreshAll(); return false">обновить</a></p>
     <div class="tabs mt">`;
-  for (const t of tabs) html += `<button class="${state.adminTab === t.key ? 'active' : ''}" onclick="state.adminTab='${t.key}'; render()">${t.label}</button>`;
+  for(const t of tabs) html += `<button class="${state.adminTab === t.key ? 'active' : ''}" onclick="state.adminTab='${t.key}'; render()">${t.label}</button>`;
   html += `</div><div id="adminContent"></div></div>`;
-  document.getElementById('app').innerHTML = html;
+  $('#app').innerHTML = html;
 
-  const c = document.getElementById('adminContent');
-  if (state.adminTab === 'users') c.innerHTML = adminUsersHtml();
-  else if (state.adminTab === 'current') c.innerHTML = adminCurrentHtml();
-  else if (state.adminTab === 'accepted') c.innerHTML = adminAcceptedHtml();
-  else if (state.adminTab === 'vip') c.innerHTML = adminVipHtml();
-  else if (state.adminTab === 'reviews') c.innerHTML = adminReviewsHtml();
-  else if (state.adminTab === 'stats') c.innerHTML = adminStatsHtml();
-  else if (state.adminTab === 'settings') c.innerHTML = adminSettingsHtml();
-  else if (state.adminTab === 'roles') c.innerHTML = adminRolesHtml();
+  const c = $('#adminContent');
+  if(state.adminTab === 'users') c.innerHTML = adminUsersHtml();
+  else if(state.adminTab === 'current') c.innerHTML = adminCurrentHtml();
+  else if(state.adminTab === 'accepted') c.innerHTML = adminAcceptedHtml();
+  else if(state.adminTab === 'vip') c.innerHTML = adminVipHtml();
+  else if(state.adminTab === 'reviews') c.innerHTML = adminReviewsHtml();
+  else if(state.adminTab === 'stats') c.innerHTML = adminStatsHtml();
+  else if(state.adminTab === 'settings') c.innerHTML = adminSettingsHtml();
+  else if(state.adminTab === 'roles') c.innerHTML = adminRolesHtml();
 }
 
-async function refreshAll() {
-  await loadAll(true);
-  render();
-}
+async function refreshAll(){ await loadAll(); toast('Обновлено','ok'); }
 
-function adminUsersHtml() {
+function adminUsersHtml(){
   let html = `<table><thead><tr><th>ФИО</th><th>Роль</th><th>ВИП</th><th>Абонемент</th><th>Статус</th><th>Действия</th></tr></thead><tbody>`;
-  for (const usr of cache.users) {
+  for(const usr of state.users){
     html += `<tr>
       <td>${esc(usr.fullName)}<br><span class="muted">${usr.id}</span></td>
       <td>${ROLE_NAMES[usr.role]}</td>
@@ -712,66 +805,78 @@ function adminUsersHtml() {
   return html + `</tbody></table>`;
 }
 
-async function openAbonement(userId) {
+async function openAbonement(userId){
   const count = prompt('Сколько бесплатных массажей выдать?');
-  if (!count) return;
+  if(!count) return;
   const days = prompt('На сколько дней?');
-  if (!days) return;
-  const u = cache.users.find(x => x.id === userId);
-  if (!u) return;
+  if(!days) return;
+  const u = state.users.find(x => x.id === userId);
+  if(!u) return;
+  const old = u.abonement;
   u.abonement = { count: parseInt(count, 10), expiresAt: new Date(Date.now() + parseInt(days, 10) * 86400000).toISOString() };
-  await saveUsers();
-  alert('Абонемент выдан');
+  const ok = await saveUsers();
+  if(!ok){ u.abonement = old; return toast('Не удалось выдать','error'); }
+  toast('Абонемент выдан','ok');
   render();
 }
 
-async function openBan(userId) {
+async function openBan(userId){
   const reason = prompt('Причина бана:');
-  if (!reason) return;
+  if(!reason) return;
   const days = prompt('На сколько дней?');
-  if (!days) return;
-  const u = cache.users.find(x => x.id === userId);
-  if (!u) return;
+  if(!days) return;
+  const u = state.users.find(x => x.id === userId);
+  if(!u) return;
+  const old = u.isBanned;
   u.isBanned = true;
-  await saveUsers();
-  cache.bans.push({ id: genId('b'), userId, reason, bannedBy: state.currentUser.id, bannedByName: state.currentUser.fullName, until: new Date(Date.now() + parseInt(days, 10) * 86400000).toISOString(), createdAt: new Date().toISOString() });
-  await saveBans();
-  alert('Забанен');
+  const ok = await saveUsers();
+  if(!ok){ u.isBanned = old; return toast('Не удалось забанить','error'); }
+  const ban = {
+    id: uid('b'), userId, reason,
+    bannedBy: state.currentUser.id, bannedByName: state.currentUser.fullName,
+    until: new Date(Date.now() + parseInt(days, 10) * 86400000).toISOString(),
+    createdAt: nowISO()
+  };
+  state.bans.push(ban);
+  const ok2 = await saveBans();
+  if(!ok2){ u.isBanned = old; await saveUsers(); state.bans = state.bans.filter(x => x.id !== ban.id); return toast('Не удалось сохранить бан','error'); }
+  toast('Забанен','ok');
   render();
 }
 
-async function unbanUser(userId) {
-  const u = cache.users.find(x => x.id === userId);
-  if (!u) return;
+async function unbanUser(userId){
+  const u = state.users.find(x => x.id === userId);
+  if(!u) return;
+  const old = u.isBanned;
   u.isBanned = false;
-  await saveUsers();
-  alert('Разбанен');
+  const ok = await saveUsers();
+  if(!ok){ u.isBanned = old; return toast('Не удалось разбанить','error'); }
+  toast('Разбанен','ok');
   render();
 }
 
-function showUserHistory(userId) {
-  const u = cache.users.find(x => x.id === userId);
-  const orders = cache.orders.filter(o => o.userId === userId);
-  const modal = document.createElement('div');
-  modal.className = 'modal';
-  modal.innerHTML = `<div class="modal-content">
-    <h2>${esc(u.fullName)}</h2>
-    <p class="muted">ID: ${u.id}</p>
-    <p class="muted">Последний вход: ${fmtDate(u.lastLoginAt)}</p>
-    <h3 class="mt">История заказов</h3>
-    ${orders.length ? orders.map(o => `<div class="order-card" style="cursor:default"><b>№${o.number}</b> — ${esc(STATUS_NAMES[o.status] || o.status)} · ${fmtDate(o.startAt)} · ${o.price} ₽</div>`).join('') : '<p class="muted">Нет заказов</p>'}
-    <button class="btn sec mt" onclick="this.closest('.modal').remove()">Закрыть</button>
+function showUserHistory(userId){
+  const u = state.users.find(x => x.id === userId);
+  const orders = state.orders.filter(o => o.userId === userId);
+  $('#modal-container').innerHTML = `<div class="modal">
+    <div class="modal-content">
+      <h2>${esc(u.fullName)}</h2>
+      <p class="muted">ID: ${u.id}</p>
+      <p class="muted">Последний вход: ${fmtDate(u.lastLoginAt)}</p>
+      <h3 class="mt">История заказов</h3>
+      ${orders.length ? orders.map(o => `<div class="order-card" style="cursor:default"><b>№${o.number}</b> — ${esc(STATUS_NAMES[o.status] || o.status)} · ${fmtDate(o.startAt)} · ${o.price} ₽</div>`).join('') : '<p class="muted">Нет заказов</p>'}
+      <button class="btn sec mt" onclick="closeModal()">Закрыть</button>
+    </div>
   </div>`;
-  document.body.appendChild(modal);
 }
 
-function adminCurrentHtml() {
-  const orders = cache.orders.filter(o => o.status === 'created');
+function adminCurrentHtml(){
+  const orders = state.orders.filter(o => o.status === 'created');
   const vipRank = { platinum: 3, golda: 2, nish: 1 };
   orders.sort((a, b) => (vipRank[b.vipType] || 0) - (vipRank[a.vipType] || 0));
-  if (!orders.length) return `<p class="muted">Нет текущих заказов</p>`;
+  if(!orders.length) return `<p class="muted">Нет текущих заказов</p>`;
   let html = '';
-  for (const o of orders) {
+  for(const o of orders){
     const vipClass = o.vipType ? `vip-${o.vipType}` : '';
     const vipBadge = o.vipType ? `<span class="vip-badge ${o.vipType}">${VIP_NAMES[o.vipType]}</span>` : '';
     html += `<div class="order-card ${vipClass}" onclick="openAdminOrder('${o.id}')">
@@ -781,49 +886,50 @@ function adminCurrentHtml() {
   return html;
 }
 
-function openAdminOrder(id) {
-  const o = cache.orders.find(x => x.id === id);
-  if (!o) return;
+function openAdminOrder(id){
+  const o = state.orders.find(x => x.id === id);
+  if(!o) return;
   const m = MASSAGES.find(x => x.key === o.type);
   const typeName = o.type === 'other' ? `Другое: ${o.typeCustom}` : (m?.title || o.type);
   const canTake = canTakeOrder(state.currentUser, o);
-  const modal = document.createElement('div');
-  modal.className = 'modal';
-  modal.innerHTML = `<div class="modal-content">
-    <h2>Заказ №${o.number}</h2>
-    <p><b>ФИО клиента:</b> ${esc(o.clientName)}</p>
-    <p><b>ID клиента:</b> ${esc(o.userId)}</p>
-    <p><b>Длительность:</b> ${o.durationMin} мин</p>
-    <p><b>Время начала:</b> ${fmtDate(o.startAt)}</p>
-    <p><b>Тип:</b> ${esc(typeName)}</p>
-    <p><b>Цена:</b> ${o.price} ₽${o.discountPercent ? ` (скидка ${o.discountPercent}%)` : ''}${o.usedAbonement ? ' (по абонементу)' : ''}</p>
-    ${o.vipType ? `<p><b>VIP:</b> <span class="vip-badge ${o.vipType}">${VIP_NAMES[o.vipType]}</span></p>` : ''}
-    <div class="row mt">
-      <button class="btn sec" onclick="this.closest('.modal').remove()">Назад</button>
-      ${canTake ? `<button class="btn" onclick="acceptOrder('${o.id}')">Принять</button>` : `<div class="error">Ваш ранг не позволяет взять заказ данного уровня</div>`}
+  $('#modal-container').innerHTML = `<div class="modal">
+    <div class="modal-content">
+      <h2>Заказ №${o.number}</h2>
+      <p><b>ФИО клиента:</b> ${esc(o.clientName)}</p>
+      <p><b>ID клиента:</b> ${esc(o.userId)}</p>
+      <p><b>Длительность:</b> ${o.durationMin} мин</p>
+      <p><b>Время начала:</b> ${fmtDate(o.startAt)}</p>
+      <p><b>Тип:</b> ${esc(typeName)}</p>
+      <p><b>Цена:</b> ${o.price} ₽${o.discountPercent ? ` (скидка ${o.discountPercent}%)` : ''}${o.usedAbonement ? ' (по абонементу)' : ''}</p>
+      ${o.vipType ? `<p><b>VIP:</b> <span class="vip-badge ${o.vipType}">${VIP_NAMES[o.vipType]}</span></p>` : ''}
+      <div class="row mt">
+        <button class="btn sec" onclick="closeModal()">Назад</button>
+        ${canTake ? `<button class="btn" onclick="acceptOrder('${o.id}')">Принять</button>` : `<div class="error">Ваш ранг не позволяет взять заказ данного уровня</div>`}
+      </div>
     </div>
   </div>`;
-  document.body.appendChild(modal);
 }
 
-async function acceptOrder(id) {
-  const o = cache.orders.find(x => x.id === id);
-  if (!o) return;
+async function acceptOrder(id){
+  const o = state.orders.find(x => x.id === id);
+  if(!o) return;
   o.status = 'accepted';
   o.masterId = state.currentUser.id;
   o.masterName = state.currentUser.fullName;
-  await saveOrders();
-  document.querySelector('.modal')?.remove();
+  const ok = await saveOrders();
+  if(!ok){ o.status = 'created'; o.masterId = null; o.masterName = null; return toast('Не удалось принять','error'); }
+  closeModal();
   state.adminTab = 'accepted';
+  toast('Заказ принят','ok');
   render();
 }
 
-function adminAcceptedHtml() {
+function adminAcceptedHtml(){
   const u = state.currentUser;
-  const orders = cache.orders.filter(o => o.masterId === u.id && !['completed','cancelled'].includes(o.status));
-  if (!orders.length) return `<p class="muted">Нет принятых заказов</p>`;
+  const orders = state.orders.filter(o => o.masterId === u.id && !['completed','cancelled'].includes(o.status));
+  if(!orders.length) return `<p class="muted">Нет принятых заказов</p>`;
   let html = '';
-  for (const o of orders) {
+  for(const o of orders){
     html += `<div class="order-card" style="cursor:default">
       <div class="row"><b>Заказ №${o.number}</b><span class="muted">${esc(o.clientName)}</span></div>
       <div class="status">${esc(STATUS_NAMES[o.status])}</div>
@@ -840,38 +946,43 @@ function adminAcceptedHtml() {
   return html;
 }
 
-async function setOrderStatus(id, status) {
-  const o = cache.orders.find(x => x.id === id);
-  if (!o) return;
+async function setOrderStatus(id, status){
+  const o = state.orders.find(x => x.id === id);
+  if(!o) return;
+  const old = o.status;
   o.status = status;
-  await saveOrders();
+  const ok = await saveOrders();
+  if(!ok){ o.status = old; return toast('Не удалось сохранить','error'); }
   render();
 }
 
-async function adminCancelOrder(id) {
-  const o = cache.orders.find(x => x.id === id);
-  if (!o) return;
+async function adminCancelOrder(id){
+  const o = state.orders.find(x => x.id === id);
+  if(!o) return;
+  const old = o.status;
   const wasAbonement = o.usedAbonement;
   o.status = 'cancelled';
-  await saveOrders();
-  if (wasAbonement) {
-    const usr = cache.users.find(x => x.id === o.userId);
-    if (usr) {
-      if (!usr.abonement) usr.abonement = { count: 0, expiresAt: new Date(Date.now() + 30 * 86400000).toISOString() };
+  const ok = await saveOrders();
+  if(!ok){ o.status = old; return toast('Не удалось отменить','error'); }
+  if(wasAbonement){
+    const usr = state.users.find(x => x.id === o.userId);
+    if(usr){
+      if(!usr.abonement) usr.abonement = { count: 0, expiresAt: new Date(Date.now() + 30 * 86400000).toISOString() };
       usr.abonement.count += 1;
       await saveUsers();
     }
   }
+  toast('Заказ отменён','ok');
   render();
 }
 
-function adminVipHtml() {
-  if (!cache.vip.length) return `<p class="muted">Заявок нет</p>`;
+function adminVipHtml(){
+  if(!state.vip.length) return `<p class="muted">Заявок нет</p>`;
   const u = state.currentUser;
   const canDecide = u.role === 'main_admin';
   const canPaid = isAdminPlus(u);
   let html = '';
-  for (const r of cache.vip.slice().reverse()) {
+  for(const r of state.vip.slice().reverse()){
     html += `<div class="order-card" style="cursor:default">
       <div class="row"><b>${esc(r.userName)}</b><span class="vip-badge ${r.vipType}">${VIP_NAMES[r.vipType]}</span></div>
       <div class="muted">Статус: ${r.status}</div>
@@ -885,41 +996,45 @@ function adminVipHtml() {
   return html;
 }
 
-async function approveVip(id) {
-  const r = cache.vip.find(x => x.id === id);
-  if (!r) return;
+async function approveVip(id){
+  const r = state.vip.find(x => x.id === id);
+  if(!r) return;
   r.status = 'approved';
-  await saveVip();
+  const ok = await saveVip();
+  if(!ok){ r.status = 'pending'; return toast('Не удалось','error'); }
   render();
 }
 
-async function rejectVip(id) {
+async function rejectVip(id){
   const reason = prompt('Причина отклонения:');
-  if (!reason) return;
-  const r = cache.vip.find(x => x.id === id);
-  if (!r) return;
+  if(!reason) return;
+  const r = state.vip.find(x => x.id === id);
+  if(!r) return;
+  const old = r.status;
   r.status = 'rejected';
   r.reason = reason;
-  await saveVip();
+  const ok = await saveVip();
+  if(!ok){ r.status = old; return toast('Не удалось','error'); }
   render();
 }
 
-async function paidVip(id) {
-  const r = cache.vip.find(x => x.id === id);
-  if (!r) return;
+async function paidVip(id){
+  const r = state.vip.find(x => x.id === id);
+  if(!r) return;
   r.status = 'paid';
-  await saveVip();
-  const usr = cache.users.find(x => x.id === r.userId);
-  if (usr) { usr.vip = r.vipType; await saveUsers(); }
-  alert('ВИП активирован');
+  const ok = await saveVip();
+  if(!ok){ return toast('Не удалось','error'); }
+  const usr = state.users.find(x => x.id === r.userId);
+  if(usr){ usr.vip = r.vipType; await saveUsers(); }
+  toast('ВИП активирован','ok');
   render();
 }
 
-function adminReviewsHtml() {
-  if (!cache.reviews.length) return `<p class="muted">Отзывов нет</p>`;
+function adminReviewsHtml(){
+  if(!state.reviews.length) return `<p class="muted">Отзывов нет</p>`;
   const canReply = isModeratorPlus(state.currentUser);
   let html = '';
-  for (const r of cache.reviews.slice().reverse()) {
+  for(const r of state.reviews.slice().reverse()){
     html += `<div class="order-card" style="cursor:default">
       <div class="row"><b>${esc(r.userName)}</b><span class="muted">${fmtDate(r.createdAt)}</span></div>
       <div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
@@ -931,33 +1046,35 @@ function adminReviewsHtml() {
   return html;
 }
 
-async function replyReview(id) {
+async function replyReview(id){
   const reply = prompt('Текст ответа:');
-  if (!reply) return;
-  const r = cache.reviews.find(x => x.id === id);
-  if (!r) return;
+  if(!reply) return;
+  const r = state.reviews.find(x => x.id === id);
+  if(!r) return;
+  const old = r.adminReply;
   r.adminReply = reply;
-  await saveReviews();
+  const ok = await saveReviews();
+  if(!ok){ r.adminReply = old; return toast('Не удалось','error'); }
   render();
 }
 
-function adminStatsHtml() {
-  const orders = cache.orders.filter(o => o.status === 'completed');
+function adminStatsHtml(){
+  const orders = state.orders.filter(o => o.status === 'completed');
   const byType = {};
-  for (const o of orders) {
+  for(const o of orders){
     const key = o.type === 'other' ? `Другое: ${o.typeCustom}` : (MASSAGES.find(m => m.key === o.type)?.title || o.type);
     byType[key] = (byType[key] || 0) + 1;
   }
-  if (!Object.keys(byType).length) return `<p class="muted">Завершённых заказов нет</p>`;
+  if(!Object.keys(byType).length) return `<p class="muted">Завершённых заказов нет</p>`;
   let html = `<table><thead><tr><th>Тип массажа</th><th>Количество</th></tr></thead><tbody>`;
-  for (const [k, v] of Object.entries(byType).sort((a,b) => b[1] - a[1])) html += `<tr><td>${esc(k)}</td><td>${v}</td></tr>`;
+  for(const [k, v] of Object.entries(byType).sort((a,b) => b[1] - a[1])) html += `<tr><td>${esc(k)}</td><td>${v}</td></tr>`;
   html += `<tr><th>Всего</th><th>${orders.length}</th></tr></tbody></table>`;
   return html;
 }
 
-function adminSettingsHtml() {
-  const s = cache.settings || {};
-  if (!isAdminPlus(state.currentUser)) return `<p class="muted">Только администратор может менять настройки</p>`;
+function adminSettingsHtml(){
+  const s = state.settings || {};
+  if(!isAdminPlus(state.currentUser)) return `<p class="muted">Только администратор может менять настройки</p>`;
   return `<div class="form" style="max-width:600px">
     <h3>Тексты сайта</h3>
     <input id="setHomeTitle" value="${esc(s.siteTexts?.homeTitle || '')}">
@@ -974,32 +1091,34 @@ function adminSettingsHtml() {
   </div>`;
 }
 
-async function saveSettingsForm() {
-  const s = cache.settings || {};
+async function saveSettingsForm(){
+  const s = state.settings || {};
+  const old = JSON.parse(JSON.stringify(s));
   s.siteTexts = {
-    homeTitle: document.getElementById('setHomeTitle').value,
-    homeSubtitle: document.getElementById('setHomeSubtitle').value,
-    rules: document.getElementById('setRules').value
+    homeTitle: $('#setHomeTitle').value,
+    homeSubtitle: $('#setHomeSubtitle').value,
+    rules: $('#setRules').value
   };
   s.vipPrices = {
-    nish: parseInt(document.getElementById('setVipNish').value, 10) || 0,
-    golda: parseInt(document.getElementById('setVipGolda').value, 10) || 0,
-    platinum: parseInt(document.getElementById('setVipPlatinum').value, 10) || 0
+    nish: parseInt($('#setVipNish').value, 10) || 0,
+    golda: parseInt($('#setVipGolda').value, 10) || 0,
+    platinum: parseInt($('#setVipPlatinum').value, 10) || 0
   };
   s.vipDiscounts = {
-    golda: parseInt(document.getElementById('setDiscGolda').value, 10) || 0,
-    platinum: parseInt(document.getElementById('setDiscPlatinum').value, 10) || 0
+    golda: parseInt($('#setDiscGolda').value, 10) || 0,
+    platinum: parseInt($('#setDiscPlatinum').value, 10) || 0
   };
-  cache.settings = s;
-  await saveSettings();
-  alert('Сохранено');
+  state.settings = s;
+  const ok = await saveSettings();
+  if(!ok){ state.settings = old; return toast('Не удалось сохранить','error'); }
+  toast('Сохранено','ok');
   render();
 }
 
-function adminRolesHtml() {
-  if (state.currentUser.role !== 'main_admin') return `<p class="muted">Только главный админ</p>`;
+function adminRolesHtml(){
+  if(state.currentUser.role !== 'main_admin') return `<p class="muted">Только главный админ</p>`;
   let html = `<table><thead><tr><th>ФИО</th><th>Текущая роль</th><th>Новая роль</th></tr></thead><tbody>`;
-  for (const u of cache.users) {
+  for(const u of state.users){
     const options = ['user','master','master_vip','moderator','admin','main_admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${ROLE_NAMES[r]}</option>`).join('');
     html += `<tr><td>${esc(u.fullName)}</td><td>${ROLE_NAMES[u.role]}</td>
       <td><select id="role_${u.id}">${options}</select>
@@ -1008,50 +1127,44 @@ function adminRolesHtml() {
   return html + `</tbody></table>`;
 }
 
-async function changeRole(userId) {
-  const role = document.getElementById('role_' + userId).value;
-  const u = cache.users.find(x => x.id === userId);
-  if (!u) return;
+async function changeRole(userId){
+  const role = $('#role_' + userId).value;
+  const u = state.users.find(x => x.id === userId);
+  if(!u) return;
+  const old = u.role;
   u.role = role;
-  await saveUsers();
-  alert('Роль изменена');
+  const ok = await saveUsers();
+  if(!ok){ u.role = old; return toast('Не удалось','error'); }
+  toast('Роль изменена','ok');
   render();
 }
 
 /* ============================================================
    ГЛАВНЫЙ РЕНДЕР
    ============================================================ */
-async function render() {
-  try {
-    await loadAll();
-  } catch (e) {
-    document.getElementById('app').innerHTML = `<div class="error">Ошибка загрузки данных с JSONBin: ${esc(e.message)}<br>Проверь интернет и правильность bin ID / ключа.</div>`;
-    return;
-  }
-  state.currentUser = currentUser();
-  if (state.currentUser && checkBan(state.currentUser)) {
-    document.getElementById('app').innerHTML = '';
-    renderNav();
-    return;
-  }
+function render(){
+  if(!state.ready) return;
+  state.currentUser = state.currentUser ? state.users.find(x => x.id === state.currentUser.id) : null;
+  if(state.currentUser && checkBan(state.currentUser)){ renderNav(); return; }
   renderNav();
-  if (state.page === 'home') renderHome();
-  else if (state.page === 'login') renderLogin();
-  else if (state.page === 'profile') renderProfile();
-  else if (state.page === 'vip') renderVip();
-  else if (state.page === 'admin') renderAdmin();
-  if (state.currentUser) showReadyBanner();
+  if(state.currentTab === 'home') renderHome();
+  else if(state.currentTab === 'login') renderLogin();
+  else if(state.currentTab === 'profile') renderProfile();
+  else if(state.currentTab === 'vip') renderVip();
+  else if(state.currentTab === 'admin') renderAdmin();
+  if(state.currentUser) showReadyBanner();
 }
 
-render();
-
-// Авто-обновление каждые 15 секунд (чтобы заказы с телефона появлялись на компе)
+// Авто-обновление раз в 15 секунд
 setInterval(async () => {
-  try {
-    await loadAll(true);
-    if (['home','profile','vip','admin'].includes(state.page)) render();
-  } catch {}
+  if(!state.ready) return;
+  try{
+    await loadAll();
+    render();
+  }catch{}
 }, 15000);
+
+loadAll();
 </script>
 </body>
 </html>
