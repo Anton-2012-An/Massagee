@@ -11,14 +11,10 @@
   --danger: #c0392b; --card: #fff; --ok: #1e7e34;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: -apple-system, 'Inter', 'Segoe UI', sans-serif;
-  background: var(--bg); color: var(--fg); line-height: 1.5; min-height: 100vh;
-}
+body { font-family: -apple-system, 'Inter', 'Segoe UI', sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; min-height: 100vh; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
 .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
-
 header { border-bottom: 1px solid var(--border); background: #fff; position: sticky; top: 0; z-index: 10; }
 .header-inner { max-width: 1100px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .logo { width: 36px; height: 36px; background: var(--fg); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; border-radius: 2px; flex-shrink: 0; }
@@ -26,19 +22,16 @@ nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 nav button { padding: 8px 14px; border: 1px solid var(--border); background: #fff; color: var(--fg); border-radius: 2px; font-size: 13px; cursor: pointer; transition: 0.15s; }
 nav button:hover { background: var(--fg); color: #fff; border-color: var(--fg); }
 nav button.primary { background: var(--fg); color: #fff; border-color: var(--fg); }
-
 h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
 h2 { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
 h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
 .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
-
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 20px; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 8px; min-height: 150px; }
 .card:hover { border-color: var(--fg); }
 .card .title { font-weight: 600; font-size: 15px; }
 .card .desc { color: var(--muted); font-size: 13px; flex: 1; }
 .card .price { font-weight: 600; font-size: 13px; margin-top: 8px; }
-
 .form { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
 input, select, textarea { padding: 12px 14px; border: 1px solid var(--border); border-radius: 2px; background: #fff; font-size: 14px; width: 100%; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--fg); }
@@ -46,16 +39,16 @@ button.btn { padding: 12px 18px; border: 1px solid var(--fg); background: var(--
 button.btn:hover { opacity: 0.85; }
 button.btn.sec { background: #fff; color: var(--fg); }
 button.btn.danger { background: var(--danger); border-color: var(--danger); }
+button.btn.gold { background: var(--gold); border-color: var(--gold); }
 button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
 button.btn.sm { padding: 6px 12px; font-size: 12px; }
-
 .error { color: var(--danger); font-size: 13px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 2px; background: #fff5f4; }
 .success { color: var(--ok); font-size: 13px; padding: 8px 12px; border: 1px solid var(--ok); border-radius: 2px; background: #f3fff5; }
-
 .ban-banner { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
 .ban-card { background: #fff; padding: 32px; max-width: 480px; border-radius: 2px; border: 2px solid var(--danger); }
 .ban-card h2 { color: var(--danger); }
-
+.ready-banner { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.ready-card { background: #fff; padding: 32px; max-width: 480px; border-radius: 2px; border: 2px solid var(--fg); text-align: center; }
 .order-card { background: #fff; border: 1px solid var(--border); border-radius: 2px; padding: 16px; margin-bottom: 10px; cursor: pointer; transition: 0.15s; }
 .order-card:hover { border-color: var(--fg); }
 .order-card .num { font-weight: 600; }
@@ -63,27 +56,21 @@ button.btn.sm { padding: 6px 12px; font-size: 12px; }
 .order-card.vip-nish { border-left: 3px solid var(--nish); }
 .order-card.vip-golda { border-left: 3px solid var(--gold); }
 .order-card.vip-platinum { border-left: 3px solid var(--platinum); }
-
 .vip-badge { display: inline-block; padding: 2px 8px; font-size: 11px; border-radius: 2px; font-weight: 600; text-transform: uppercase; }
 .vip-badge.nish { background: #eee; color: #666; }
 .vip-badge.golda { background: #f5e6c8; color: var(--gold); }
 .vip-badge.platinum { background: #e8ecf0; color: var(--platinum); }
-
 .stars { display: flex; gap: 4px; font-size: 22px; }
 .stars span { cursor: pointer; color: #ddd; transition: 0.1s; }
 .stars span.active { color: var(--gold); }
-
 .tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
 .tabs button { background: #fff; color: var(--fg); border: 1px solid var(--border); padding: 10px 14px; font-size: 13px; border-radius: 2px; cursor: pointer; }
 .tabs button.active { background: var(--fg); color: #fff; border-color: var(--fg); }
-
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
 th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; }
-
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
 .modal-content { background: #fff; padding: 24px; max-width: 560px; width: 100%; border-radius: 2px; max-height: 90vh; overflow: auto; }
-
 .hidden { display: none !important; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .spacer { flex: 1; }
@@ -91,6 +78,8 @@ th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: upp
 .mt { margin-top: 16px; }
 .mb { margin-bottom: 16px; }
 .section { margin-bottom: 36px; }
+.platinum-profile { border: 2px solid var(--gold); border-radius: 2px; padding: 16px; background: linear-gradient(135deg, #fffdf5 0%, #fff8e6 100%); }
+.platinum-profile h1 { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -108,61 +97,15 @@ th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: upp
 <div id="app" class="container"></div>
 
 <script>
-/* ========== БАЗА ДАННЫХ (localStorage) ========== */
+/* ========== КОНСТАНТЫ ========== */
+const MASTER_KEY_HASH = '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG';
+
 const DB_KEYS = {
-  users: 'massage_users',
-  orders: 'massage_orders',
-  reviews: 'massage_reviews',
-  vip: 'massage_vip',
-  bans: 'massage_bans',
-  settings: 'massage_settings',
-  session: 'massage_session'
+  users: 'massage_users', orders: 'massage_orders', reviews: 'massage_reviews',
+  vip: 'massage_vip', bans: 'massage_bans', settings: 'massage_settings',
+  session: 'massage_session', readyAccepted: 'massage_ready_accepted'
 };
 
-function load(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-  catch { return fallback; }
-}
-function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
-
-function initDB() {
-  if (!load(DB_KEYS.users, null)) {
-    save(DB_KEYS.users, [{
-      id: '6b2e827327a63f3294d9dd26',
-      fullName: 'Анурин Антон Максимович',
-      password: '31441537a',
-      role: 'main_admin',
-      vip: null,
-      abonement: { minutesLeft: 0, expiresAt: null },
-      registeredAt: new Date().toISOString(),
-      lastLoginAt: null,
-      loginHistory: [],
-      isBanned: false
-    }]);
-  }
-  if (!load(DB_KEYS.orders, null)) save(DB_KEYS.orders, []);
-  if (!load(DB_KEYS.reviews, null)) save(DB_KEYS.reviews, []);
-  if (!load(DB_KEYS.vip, null)) save(DB_KEYS.vip, []);
-  if (!load(DB_KEYS.bans, null)) save(DB_KEYS.bans, []);
-  if (!load(DB_KEYS.settings, null)) {
-    save(DB_KEYS.settings, {
-      siteTexts: {
-        homeTitle: 'Массаж, который ждёт вас',
-        homeSubtitle: 'Премиальный уход. Тишина. Время для себя.',
-        rules: 'Оплата производится только при заказе массажа на месте, пока мастер не ушёл. ВИП-статус активируется после оплаты администратору.'
-      },
-      vipPrices: { nish: 0, golda: 3000, platinum: 7000 },
-      vipDiscounts: { golda: 10, platinum: 20 },
-      massagePrices: {
-        night: 5000, asmr: 4000, back: 3500, head: 3000,
-        soft: 3000, sport: 4000, fast: 2000, long: 6000,
-        pleasant: 4500, expensive: 10000, oils: 5000, aroma: 5000, other: 3000
-      }
-    });
-  }
-}
-
-/* ========== СПРАВОЧНИК МАССАЖЕЙ ========== */
 const MASSAGES = [
   { key: 'night', title: 'Ночной', desc: 'Мастер приходит вечером и делает массаж не торопясь.' },
   { key: 'asmr', title: 'АСМР', desc: 'Мастер делает массаж без спешки, с приятными звуками, подходящими для сна.' },
@@ -184,15 +127,73 @@ const ROLE_NAMES = {
   moderator: 'Модератор', admin: 'Администратор', main_admin: 'Главный админ'
 };
 
+const ROLE_LEVEL = { user: 0, master: 1, master_vip: 2, moderator: 3, admin: 4, main_admin: 5 };
+
 const STATUS_NAMES = {
-  created: 'Заказано', accepted: 'Взял мастер', invited: 'Приглашается в кабинет',
-  in_progress: 'Идёт массаж', finished: 'Массаж окончен', cancelled: 'Отменён'
+  created: 'Заказано', accepted: 'Принят', master_ready: 'Массажист готов',
+  in_progress: 'Работа началась', finished: 'Работа закончена',
+  paid: 'Оплачено', completed: 'Заказ окончен', cancelled: 'Отменён'
 };
 
 const VIP_NAMES = { nish: 'Нищ', golda: 'Голда', platinum: 'Платинум' };
 
-/* ========== СОСТОЯНИЕ ========== */
-let state = { page: 'home', adminTab: 'users', currentUser: null, selectedMassage: null, selectedOrder: null };
+/* ========== ХЕШИРОВАНИЕ ПАРОЛЯ (SHA-256) ========== */
+async function sha256(str) {
+  const buf = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ========== БАЗА ========== */
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+function initDB() {
+  if (!load(DB_KEYS.users, null)) {
+    save(DB_KEYS.users, [{
+      id: '6b2e827327a63f3294d9dd26',
+      fullName: 'Анурин Антон Максимович',
+      passwordHash: 'pending', // будет установлен ниже
+      role: 'main_admin', vip: null,
+      abonement: null,
+      registeredAt: new Date().toISOString(),
+      lastLoginAt: null, isBanned: false
+    }]);
+  }
+  if (!load(DB_KEYS.orders, null)) save(DB_KEYS.orders, []);
+  if (!load(DB_KEYS.reviews, null)) save(DB_KEYS.reviews, []);
+  if (!load(DB_KEYS.vip, null)) save(DB_KEYS.vip, []);
+  if (!load(DB_KEYS.bans, null)) save(DB_KEYS.bans, []);
+  if (!load(DB_KEYS.readyAccepted, null)) save(DB_KEYS.readyAccepted, '[]');
+  if (!load(DB_KEYS.settings, null)) {
+    save(DB_KEYS.settings, {
+      siteTexts: {
+        homeTitle: 'Массаж, который ждёт вас',
+        homeSubtitle: 'Премиальный уход. Тишина. Время для себя.',
+        rules: 'Оплата производится только при заказе массажа на месте, пока мастер не ушёл. ВИП-статус активируется после оплаты администратору.'
+      },
+      vipPrices: { nish: 0, golda: 3000, platinum: 7000 },
+      vipDiscounts: { golda: 10, platinum: 20 },
+      massagePrices: {
+        night: 5000, asmr: 4000, back: 3500, head: 3000,
+        soft: 3000, sport: 4000, fast: 2000, long: 6000,
+        pleasant: 4500, expensive: 10000, oils: 5000, aroma: 5000, other: 3000
+      }
+    });
+  }
+}
+
+async function ensureAdminPassword() {
+  const users = load(DB_KEYS.users, []);
+  const admin = users.find(u => u.id === '6b2e827327a63f3294d9dd26');
+  if (admin && admin.passwordHash === 'pending') {
+    admin.passwordHash = await sha256('31441537a');
+    save(DB_KEYS.users, users);
+  }
+}
 
 function getUsers() { return load(DB_KEYS.users, []); }
 function saveUsers(u) { save(DB_KEYS.users, u); }
@@ -206,6 +207,8 @@ function getBans() { return load(DB_KEYS.bans, []); }
 function saveBans(b) { save(DB_KEYS.bans, b); }
 function getSettings() { return load(DB_KEYS.settings, {}); }
 function saveSettings(s) { save(DB_KEYS.settings, s); }
+function getReadyAccepted() { return load(DB_KEYS.readyAccepted, []); }
+function saveReadyAccepted(r) { save(DB_KEYS.readyAccepted, r); }
 
 function currentUser() {
   const id = localStorage.getItem(DB_KEYS.session);
@@ -213,24 +216,23 @@ function currentUser() {
   return getUsers().find(u => u.id === id) || null;
 }
 
-function isAdmin(u) {
-  return u && ['master','master_vip','moderator','admin','main_admin'].includes(u.role);
-}
+function isAdmin(u) { return u && ROLE_LEVEL[u.role] >= 1; }
+function isAdminPlus(u) { return u && ROLE_LEVEL[u.role] >= 4; }
+function isModeratorPlus(u) { return u && ROLE_LEVEL[u.role] >= 3; }
 
 function canTakeOrder(u, order) {
   if (!u) return false;
   const isVipOrder = order.vipType && order.vipType !== 'nish';
   const isExpensive = order.type === 'expensive';
   if (u.role === 'master') return !(isVipOrder || isExpensive);
-  if (['master_vip','moderator','admin','main_admin'].includes(u.role)) return true;
+  if (ROLE_LEVEL[u.role] >= 2) return true;
   return false;
 }
 
 /* ========== УТИЛИТЫ ========== */
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function genId(p) { return p + '_' + Math.random().toString(36).slice(2, 12); }
-function fmtDate(iso) { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleString('ru-RU'); }
-function fmtTime(iso) { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }
+function fmtDate(iso) { if (!iso) return '—'; return new Date(iso).toLocaleString('ru-RU'); }
 
 function showBanBanner(ban) {
   const div = document.createElement('div');
@@ -250,17 +252,34 @@ function checkBan(u) {
   const bans = getBans();
   const active = bans.find(b => b.userId === u.id && new Date(b.until) > new Date());
   if (active) { showBanBanner(active); return true; }
-  // бан истёк
   const users = getUsers();
   const usr = users.find(x => x.id === u.id);
   if (usr) { usr.isBanned = false; saveUsers(users); }
   return false;
 }
 
+function showReadyBanner() {
+  if (localStorage.getItem('massage_ready_shown')) return;
+  const div = document.createElement('div');
+  div.className = 'ready-banner';
+  div.innerHTML = `<div class="ready-card">
+    <h2>Массажист готов к работе с Вами!</h2>
+    <p class="mt">Нажимая «ОК», вы подтверждаете согласие с тем, что деньги будут оплачены. Если оплата не будет произведена, аккаунт будет заблокирован.</p>
+    <button class="btn mt" onclick="acceptReady()">ОК</button>
+  </div>`;
+  document.body.appendChild(div);
+}
+
+function acceptReady() {
+  localStorage.setItem('massage_ready_shown', '1');
+  document.querySelector('.ready-banner')?.remove();
+}
+
 /* ========== НАВИГАЦИЯ ========== */
+let state = { page: 'home', adminTab: 'users', currentUser: null, selectedMassage: null, currentStars: 0 };
+
 function navigate(page) {
   state.page = page;
-  state.selectedOrder = null;
   state.selectedMassage = null;
   render();
 }
@@ -306,11 +325,11 @@ function renderHome() {
   }
   html += `</div></div>`;
 
-  // Форма заказа
   if (u) {
     const selected = state.selectedMassage;
     if (selected) {
       const m = MASSAGES.find(x => x.key === selected);
+      const abonement = u.abonement && u.abonement.count > 0 && new Date(u.abonement.expiresAt) > new Date();
       html += `<div class="section"><h2>Заказ: ${esc(m.title)}</h2>
         <div class="form">
           ${selected === 'other' ? `<input id="customType" placeholder="Напишите свой вариант массажа">` : ''}
@@ -318,6 +337,7 @@ function renderHome() {
           <input id="orderStart" type="datetime-local">
           <label class="muted">Длительность (минут)</label>
           <input id="orderDuration" type="number" min="15" max="480" value="60">
+          ${abonement ? `<div class="success">У вас есть абонемент: осталось ${u.abonement.count} бесплатных массажей до ${fmtDate(u.abonement.expiresAt)}</div>` : ''}
           <div class="row">
             <button class="btn" onclick="createOrder()">Заказать</button>
             <button class="btn sec" onclick="state.selectedMassage=null; render()">Назад</button>
@@ -329,12 +349,11 @@ function renderHome() {
     html += `<div class="section"><div class="error">Чтобы заказать массаж, войдите в аккаунт.</div></div>`;
   }
 
-  // Отзывы
   const reviews = getReviews().slice().reverse().slice(0, 10);
   if (reviews.length) {
     html += `<div class="section"><h2>Отзывы</h2>`;
     for (const r of reviews) {
-      html += `<div class="order-card">
+      html += `<div class="order-card" style="cursor:default">
         <div class="row"><b>${esc(r.userName)}</b><span class="muted">${fmtDate(r.createdAt)}</span></div>
         <div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
         <p class="mt">${esc(r.comment)}</p>
@@ -343,7 +362,6 @@ function renderHome() {
     }
     html += `</div>`;
   }
-
   document.getElementById('app').innerHTML = html;
 }
 
@@ -363,39 +381,44 @@ function createOrder() {
   if (!startAt || !durationMin) { alert('Заполните все поля'); return; }
   if (durationMin < 15 || durationMin > 480) { alert('Длительность от 15 до 480 минут'); return; }
   if (m === 'other' && !customType.trim()) { alert('Напишите свой вариант массажа'); return; }
+  if (new Date(startAt) < new Date()) { alert('Нельзя заказать в прошлом'); return; }
 
   const s = getSettings();
   const basePrice = s.massagePrices?.[m] ?? 3000;
   const price = Math.round(basePrice * (durationMin / 60));
-
   let discountPercent = 0;
   if (u.vip === 'golda') discountPercent = s.vipDiscounts?.golda ?? 10;
   if (u.vip === 'platinum') discountPercent = s.vipDiscounts?.platinum ?? 20;
   const finalPrice = Math.round(price * (1 - discountPercent / 100));
 
+  const abonement = u.abonement && u.abonement.count > 0 && new Date(u.abonement.expiresAt) > new Date();
+  const useAbonement = abonement && finalPrice > 0;
+
   const orders = getOrders();
   const order = {
-    id: genId('o'),
-    number: orders.length + 1,
-    userId: u.id,
-    clientName: u.fullName,
-    vipType: u.vip,
-    type: m,
-    typeCustom: m === 'other' ? customType.trim() : null,
-    durationMin,
-    startAt: new Date(startAt).toISOString(),
-    status: 'created',
-    masterId: null,
-    masterName: null,
+    id: genId('o'), number: orders.length + 1,
+    userId: u.id, clientName: u.fullName, vipType: u.vip,
+    type: m, typeCustom: m === 'other' ? customType.trim() : null,
+    durationMin, startAt: new Date(startAt).toISOString(),
+    status: 'created', masterId: null, masterName: null,
     createdAt: new Date().toISOString(),
-    price: finalPrice,
-    discountPercent
+    price: useAbonement ? 0 : finalPrice,
+    discountPercent: useAbonement ? 0 : discountPercent,
+    usedAbonement: useAbonement
   };
   orders.push(order);
   saveOrders(orders);
 
+  if (useAbonement) {
+    const users = getUsers();
+    const usr = users.find(x => x.id === u.id);
+    usr.abonement.count -= 1;
+    if (usr.abonement.count <= 0) usr.abonement = null;
+    saveUsers(users);
+  }
+
   state.selectedMassage = null;
-  alert(`Заказ №${order.number} создан! Цена: ${finalPrice} ₽` + (discountPercent ? ` (скидка ${discountPercent}%)` : ''));
+  alert(`Заказ №${order.number} создан!` + (useAbonement ? ' Использован бесплатный массаж из абонемента.' : ` Цена: ${finalPrice} ₽`));
   navigate('profile');
 }
 
@@ -418,20 +441,26 @@ function renderLogin() {
         <button class="btn sec" onclick="doRegister()">Зарегистрироваться</button>
         <div id="regErr"></div>
       </div>
+      <div class="form">
+        <h2>Вход по мастер-ключу</h2>
+        <input id="masterKey" placeholder="Мастер-ключ">
+        <button class="btn gold" onclick="doMasterKey()">Войти как ГА</button>
+        <div id="masterErr"></div>
+      </div>
     </div>
   </div>`;
 }
 
-function doLogin() {
+async function doLogin() {
   const fullName = document.getElementById('loginName').value.trim();
   const password = document.getElementById('loginPass').value;
+  const hash = await sha256(password);
   const users = getUsers();
   const user = users.find(u => u.fullName.toLowerCase() === fullName.toLowerCase());
-  if (!user || user.password !== password) {
+  if (!user || user.passwordHash !== hash) {
     document.getElementById('loginErr').innerHTML = '<div class="error">Неверное ФИО или пароль</div>';
     return;
   }
-  // проверка бана
   if (user.isBanned) {
     const bans = getBans();
     const active = bans.find(b => b.userId === user.id && new Date(b.until) > new Date());
@@ -440,33 +469,27 @@ function doLogin() {
     saveUsers(users);
   }
   user.lastLoginAt = new Date().toISOString();
-  user.loginHistory = user.loginHistory || [];
-  user.loginHistory.push(user.lastLoginAt);
   saveUsers(users);
-
   localStorage.setItem(DB_KEYS.session, user.id);
   state.currentUser = user;
   navigate('home');
 }
 
-function doRegister() {
+async function doRegister() {
   const fullName = document.getElementById('regName').value.trim();
   const password = document.getElementById('regPass').value;
   if (fullName.length < 3) { document.getElementById('regErr').innerHTML = '<div class="error">ФИО слишком короткое</div>'; return; }
   if (password.length < 4) { document.getElementById('regErr').innerHTML = '<div class="error">Пароль минимум 4 символа</div>'; return; }
-
   const users = getUsers();
   if (users.find(u => u.fullName.toLowerCase() === fullName.toLowerCase())) {
     document.getElementById('regErr').innerHTML = '<div class="error">Такой пользователь уже есть</div>';
     return;
   }
+  const hash = await sha256(password);
   const user = {
-    id: genId('u'), fullName, password, role: 'user', vip: null,
-    abonement: { minutesLeft: 0, expiresAt: null },
-    registeredAt: new Date().toISOString(),
-    lastLoginAt: new Date().toISOString(),
-    loginHistory: [new Date().toISOString()],
-    isBanned: false
+    id: genId('u'), fullName, passwordHash: hash, role: 'user', vip: null,
+    abonement: null, registeredAt: new Date().toISOString(),
+    lastLoginAt: new Date().toISOString(), isBanned: false
   };
   users.push(user);
   saveUsers(users);
@@ -475,33 +498,49 @@ function doRegister() {
   navigate('home');
 }
 
-/* ========== ПРОФИЛЬ (Мои заказы) ========== */
+function doMasterKey() {
+  const key = document.getElementById('masterKey').value.trim();
+  if (key !== '$2a$10$sTjhu1E2Dvb3oaMDPh8Ape18TxT3hmPFmjYADqvrMS7hQqtfiOFLG') {
+    document.getElementById('masterErr').innerHTML = '<div class="error">Неверный мастер-ключ</div>';
+    return;
+  }
+  const users = getUsers();
+  const admin = users.find(u => u.id === '6b2e827327a63f3294d9dd26');
+  if (!admin) { document.getElementById('masterErr').innerHTML = '<div class="error">ГА не найден</div>'; return; }
+  admin.lastLoginAt = new Date().toISOString();
+  saveUsers(users);
+  localStorage.setItem(DB_KEYS.session, admin.id);
+  state.currentUser = admin;
+  navigate('home');
+}
+
+/* ========== ПРОФИЛЬ ========== */
 function renderProfile() {
   const u = state.currentUser;
   if (!u) { navigate('login'); return; }
 
   const orders = getOrders().filter(o => o.userId === u.id).reverse();
-  const currentOrders = orders.filter(o => !['finished','cancelled'].includes(o.status));
-  const historyOrders = orders.filter(o => ['finished','cancelled'].includes(o.status));
+  const currentOrders = orders.filter(o => !['completed','cancelled'].includes(o.status));
+  const historyOrders = orders.filter(o => ['completed','cancelled'].includes(o.status));
 
-  let html = `<div class="section"><h1>Мои заказы</h1>
-    <p class="muted">ВИП: ${u.vip ? `<span class="vip-badge ${u.vip}">${VIP_NAMES[u.vip]}</span>` : 'нет'}` + 
-    (u.abonement?.minutesLeft > 0 ? ` · Абонемент: ${u.abonement.minutesLeft} мин до ${fmtDate(u.abonement.expiresAt)}` : '') +
+  const isPlatinum = u.vip === 'platinum';
+  let html = `<div class="section ${isPlatinum ? 'platinum-profile' : ''}">
+    <h1>${esc(u.fullName)}</h1>
+    <p class="muted">ВИП: ${u.vip ? `<span class="vip-badge ${u.vip}">${VIP_NAMES[u.vip]}</span>` : 'нет'}` +
+    (u.vip === 'platinum' ? ' · <b style="color:var(--gold)">Золотой профиль</b>' : '') +
+    (u.abonement && u.abonement.count > 0 ? ` · Абонемент: ${u.abonement.count} бесплатных массажей до ${fmtDate(u.abonement.expiresAt)}` : '') +
     `</p></div>`;
 
-  // Текущие
   html += `<div class="section"><h2>Текущие заказы</h2>`;
   if (!currentOrders.length) html += `<p class="muted">Нет активных заказов</p>`;
-  for (const o of currentOrders) html += orderCardHtml(o, true);
+  for (const o of currentOrders) html += orderCardHtml(o);
   html += `</div>`;
 
-  // История
   html += `<div class="section"><h2>История</h2>`;
   if (!historyOrders.length) html += `<p class="muted">Пусто</p>`;
-  for (const o of historyOrders) html += orderCardHtml(o, false);
+  for (const o of historyOrders) html += orderCardHtml(o);
   html += `</div>`;
 
-  // Отзыв
   html += `<div class="section"><h2>Оставить отзыв</h2>
     <div class="form">
       <div class="stars" id="reviewStars">${[1,2,3,4,5].map(i => `<span data-star="${i}" onclick="setStars(${i})">★</span>`).join('')}</div>
@@ -514,29 +553,28 @@ function renderProfile() {
   drawStars();
 }
 
-let currentStars = 0;
-function setStars(n) { currentStars = n; drawStars(); }
+function setStars(n) { state.currentStars = n; drawStars(); }
 function drawStars() {
   document.querySelectorAll('#reviewStars span').forEach(s => {
-    s.classList.toggle('active', parseInt(s.dataset.star) <= currentStars);
+    s.classList.toggle('active', parseInt(s.dataset.star) <= state.currentStars);
   });
 }
 
 function submitReview() {
-  if (currentStars < 1) { alert('Выберите звёзды'); return; }
+  if (state.currentStars < 1) { alert('Выберите звёзды'); return; }
   const comment = document.getElementById('reviewComment').value.trim();
   const reviews = getReviews();
   reviews.push({
     id: genId('r'), userId: state.currentUser.id, userName: state.currentUser.fullName,
-    stars: currentStars, comment, adminReply: null, createdAt: new Date().toISOString()
+    stars: state.currentStars, comment, adminReply: null, createdAt: new Date().toISOString()
   });
   saveReviews(reviews);
-  currentStars = 0;
+  state.currentStars = 0;
   alert('Отзыв отправлен!');
   render();
 }
 
-function orderCardHtml(o, clickable) {
+function orderCardHtml(o) {
   const vipClass = o.vipType ? `vip-${o.vipType}` : '';
   const statusText = STATUS_NAMES[o.status] || o.status;
   const masterPart = o.masterName ? ` (${esc(o.masterName)})` : '';
@@ -552,7 +590,6 @@ function openOrder(id) {
   const m = MASSAGES.find(x => x.key === o.type);
   const typeName = o.type === 'other' ? `Другое: ${o.typeCustom}` : (m?.title || o.type);
   const statusText = STATUS_NAMES[o.status] || o.status;
-
   const modal = document.createElement('div');
   modal.className = 'modal';
   modal.innerHTML = `<div class="modal-content">
@@ -560,11 +597,11 @@ function openOrder(id) {
     <p><b>Дата и время:</b> ${fmtDate(o.startAt)}</p>
     <p><b>Тип:</b> ${esc(typeName)}</p>
     <p><b>Длительность:</b> ${o.durationMin} мин</p>
-    <p><b>Цена:</b> ${o.price} ₽${o.discountPercent ? ` (скидка ${o.discountPercent}%)` : ''}</p>
+    <p><b>Цена:</b> ${o.price} ₽${o.discountPercent ? ` (скидка ${o.discountPercent}%)` : ''}${o.usedAbonement ? ' (по абонементу)' : ''}</p>
     <p><b>Статус:</b> ${esc(statusText)}${o.masterName ? ` (${esc(o.masterName)})` : ''}</p>
     <div class="row mt">
       <button class="btn sec" onclick="this.closest('.modal').remove()">Назад</button>
-      ${!['finished','cancelled'].includes(o.status) ? `<button class="btn danger" onclick="cancelOrder('${o.id}')">Отменить</button>` : ''}
+      ${!['completed','cancelled'].includes(o.status) ? `<button class="btn danger" onclick="cancelOrder('${o.id}')">Отменить</button>` : ''}
     </div>
   </div>`;
   document.body.appendChild(modal);
@@ -574,25 +611,29 @@ function cancelOrder(id) {
   const orders = getOrders();
   const o = orders.find(x => x.id === id);
   if (!o) return;
+  const wasAbonement = o.usedAbonement;
   o.status = 'cancelled';
   saveOrders(orders);
+
+  // Если заказ был по абонементу и отменил НЕ админ — массаж не возвращается
+  // Если отменил админ — возвращается (обрабатывается в админке)
+  if (wasAbonement && state.currentUser && !isAdmin(state.currentUser)) {
+    // клиент сам отменил — не возвращаем
+  }
+
   document.querySelector('.modal')?.remove();
   render();
 }
 
-/* ========== ВИП СТАТУСЫ ========== */
+/* ========== ВИП ========== */
 function renderVip() {
   const s = getSettings();
   const u = state.currentUser;
   const statuses = [
-    { key: 'nish', name: 'Нищ', price: s.vipPrices?.nish ?? 0, discount: 0,
-      perks: ['Первый в заказах у админов', 'Выше обычных пользователей'] },
-    { key: 'golda', name: 'Голда', price: s.vipPrices?.golda ?? 3000, discount: s.vipDiscounts?.golda ?? 10,
-      perks: [`Скидка ${s.vipDiscounts?.golda ?? 10}%`, 'Выше в заказах, чем Нищ', 'Первый в очереди'] },
-    { key: 'platinum', name: 'Платинум', price: s.vipPrices?.platinum ?? 7000, discount: s.vipDiscounts?.platinum ?? 20,
-      perks: [`Скидка ${s.vipDiscounts?.platinum ?? 20}%`, 'Выше всех в заказах', 'Повышенный уровень обслуживания', 'Золотой профиль'] }
+    { key: 'nish', name: 'Нищ', price: s.vipPrices?.nish ?? 0, discount: 0, perks: ['Первый в заказах у админов', 'Выше обычных пользователей'] },
+    { key: 'golda', name: 'Голда', price: s.vipPrices?.golda ?? 3000, discount: s.vipDiscounts?.golda ?? 10, perks: [`Скидка ${s.vipDiscounts?.golda ?? 10}%`, 'Выше в заказах, чем Нищ', 'Первый в очереди'] },
+    { key: 'platinum', name: 'Платинум', price: s.vipPrices?.platinum ?? 7000, discount: s.vipDiscounts?.platinum ?? 20, perks: [`Скидка ${s.vipDiscounts?.platinum ?? 20}%`, 'Выше всех в заказах', 'Повышенный уровень обслуживания', 'Золотой профиль'] }
   ];
-
   let html = `<div class="section"><h1>ВИП статусы</h1>
     <p class="subtitle">${esc(s.siteTexts?.rules || '')}</p>
     <div class="grid">`;
@@ -608,22 +649,17 @@ function renderVip() {
   }
   html += `</div></div>`;
 
-  // Мои заявки
   if (u) {
     const myReqs = getVipReqs().filter(r => r.userId === u.id).reverse();
     if (myReqs.length) {
       html += `<div class="section"><h2>Мои заявки на ВИП</h2>`;
+      const stMap = { pending: 'На рассмотрении', approved: 'Одобрено, ожидает оплаты', rejected: 'Отклонено', paid: 'Оплачено, активен' };
       for (const r of myReqs) {
-        const stMap = { pending: 'На рассмотрении', approved: 'Одобрено, ожидает оплаты', rejected: 'Отклонено', paid: 'Оплачено, активен' };
-        html += `<div class="order-card" style="cursor:default">
-          <b>${VIP_NAMES[r.vipType]}</b> — ${stMap[r.status] || r.status}
-          ${r.reason ? `<div class="muted">Причина: ${esc(r.reason)}</div>` : ''}
-        </div>`;
+        html += `<div class="order-card" style="cursor:default"><b>${VIP_NAMES[r.vipType]}</b> — ${stMap[r.status] || r.status}${r.reason ? `<div class="muted">Причина: ${esc(r.reason)}</div>` : ''}</div>`;
       }
       html += `</div>`;
     }
   }
-
   document.getElementById('app').innerHTML = html;
 }
 
@@ -642,7 +678,6 @@ function requestVip(vipType) {
 function renderAdmin() {
   const u = state.currentUser;
   if (!isAdmin(u)) { navigate('home'); return; }
-
   const tabs = [
     { key: 'users', label: 'Пользователи' },
     { key: 'current', label: 'Текущие заказы' },
@@ -657,9 +692,7 @@ function renderAdmin() {
   let html = `<div class="section"><h1>Админка</h1>
     <p class="muted">Роль: ${ROLE_NAMES[u.role]}</p>
     <div class="tabs mt">`;
-  for (const t of tabs) {
-    html += `<button class="${state.adminTab === t.key ? 'active' : ''}" onclick="state.adminTab='${t.key}'; render()">${t.label}</button>`;
-  }
+  for (const t of tabs) html += `<button class="${state.adminTab === t.key ? 'active' : ''}" onclick="state.adminTab='${t.key}'; render()">${t.label}</button>`;
   html += `</div><div id="adminContent"></div></div>`;
   document.getElementById('app').innerHTML = html;
 
@@ -676,37 +709,36 @@ function renderAdmin() {
 
 function adminUsersHtml() {
   const users = getUsers();
-  let html = `<table><thead><tr><th>ФИО</th><th>Роль</th><th>ВИП</th><th>Статус</th><th>Действия</th></tr></thead><tbody>`;
+  let html = `<table><thead><tr><th>ФИО</th><th>Роль</th><th>ВИП</th><th>Абонемент</th><th>Статус</th><th>Действия</th></tr></thead><tbody>`;
   for (const usr of users) {
     html += `<tr>
       <td>${esc(usr.fullName)}<br><span class="muted">${usr.id}</span></td>
       <td>${ROLE_NAMES[usr.role]}</td>
       <td>${usr.vip ? `<span class="vip-badge ${usr.vip}">${VIP_NAMES[usr.vip]}</span>` : '—'}</td>
+      <td>${usr.abonement && usr.abonement.count > 0 ? `${usr.abonement.count} до ${fmtDate(usr.abonement.expiresAt)}` : '—'}</td>
       <td>${usr.isBanned ? '<span style="color:var(--danger)">Забанен</span>' : 'Активен'}</td>
       <td>
-        ${usr.role !== 'main_admin' ? `
-          <button class="btn sm" onclick="openAbonement('${usr.id}')">Абонемент</button>
-          ${usr.isBanned ? `<button class="btn sm sec" onclick="unbanUser('${usr.id}')">Разбанить</button>` : `<button class="btn sm danger" onclick="openBan('${usr.id}')">Забанить</button>`}
-        ` : '<span class="muted">—</span>'}
+        <button class="btn sm" onclick="openAbonement('${usr.id}')">Абонемент</button>
+        ${usr.isBanned ? `<button class="btn sm sec" onclick="unbanUser('${usr.id}')">Разбанить</button>` : `<button class="btn sm danger" onclick="openBan('${usr.id}')">Забанить</button>`}
         <button class="btn sm sec" onclick="showUserHistory('${usr.id}')">История</button>
       </td>
     </tr>`;
   }
-  html += `</tbody></table>`;
-  return html;
+  return html + `</tbody></table>`;
 }
 
 function openAbonement(userId) {
-  const minutes = prompt('Сколько минут выдать?');
-  if (!minutes) return;
+  const count = prompt('Сколько бесплатных массажей выдать?');
+  if (!count) return;
   const days = prompt('На сколько дней?');
   if (!days) return;
   const users = getUsers();
   const u = users.find(x => x.id === userId);
   if (!u) return;
-  u.abonement = { minutesLeft: parseInt(minutes, 10), expiresAt: new Date(Date.now() + parseInt(days, 10) * 86400000).toISOString() };
+  u.abonement = { count: parseInt(count, 10), expiresAt: new Date(Date.now() + parseInt(days, 10) * 86400000).toISOString() };
   saveUsers(users);
   alert('Абонемент выдан');
+  render();
 }
 
 function openBan(userId) {
@@ -744,8 +776,7 @@ function showUserHistory(userId) {
   modal.innerHTML = `<div class="modal-content">
     <h2>${esc(u.fullName)}</h2>
     <p class="muted">ID: ${u.id}</p>
-    <h3 class="mt">Заходы</h3>
-    ${(u.loginHistory || []).length ? `<ul style="font-size:13px">${u.loginHistory.map(t => `<li>${fmtDate(t)}</li>`).join('')}</ul>` : '<p class="muted">Нет данных</p>'}
+    <p class="muted">Последний вход: ${fmtDate(u.lastLoginAt)}</p>
     <h3 class="mt">История заказов</h3>
     ${orders.length ? orders.map(o => `<div class="order-card" style="cursor:default"><b>№${o.number}</b> — ${esc(STATUS_NAMES[o.status] || o.status)} · ${fmtDate(o.startAt)} · ${o.price} ₽</div>`).join('') : '<p class="muted">Нет заказов</p>'}
     <button class="btn sec mt" onclick="this.closest('.modal').remove()">Закрыть</button>
@@ -755,10 +786,8 @@ function showUserHistory(userId) {
 
 function adminCurrentHtml() {
   const orders = getOrders().filter(o => o.status === 'created');
-  // сортировка по випу: platinum > golda > nish > null
   const vipRank = { platinum: 3, golda: 2, nish: 1 };
   orders.sort((a, b) => (vipRank[b.vipType] || 0) - (vipRank[a.vipType] || 0));
-
   if (!orders.length) return `<p class="muted">Нет текущих заказов</p>`;
   let html = '';
   for (const o of orders) {
@@ -777,7 +806,6 @@ function openAdminOrder(id) {
   const m = MASSAGES.find(x => x.key === o.type);
   const typeName = o.type === 'other' ? `Другое: ${o.typeCustom}` : (m?.title || o.type);
   const canTake = canTakeOrder(state.currentUser, o);
-
   const modal = document.createElement('div');
   modal.className = 'modal';
   modal.innerHTML = `<div class="modal-content">
@@ -787,11 +815,11 @@ function openAdminOrder(id) {
     <p><b>Длительность:</b> ${o.durationMin} мин</p>
     <p><b>Время начала:</b> ${fmtDate(o.startAt)}</p>
     <p><b>Тип:</b> ${esc(typeName)}</p>
-    <p><b>Цена:</b> ${o.price} ₽${o.discountPercent ? ` (скидка ${o.discountPercent}%)` : ''}</p>
+    <p><b>Цена:</b> ${o.price} ₽${o.discountPercent ? ` (скидка ${o.discountPercent}%)` : ''}${o.usedAbonement ? ' (по абонементу)' : ''}</p>
     ${o.vipType ? `<p><b>VIP:</b> <span class="vip-badge ${o.vipType}">${VIP_NAMES[o.vipType]}</span></p>` : ''}
     <div class="row mt">
       <button class="btn sec" onclick="this.closest('.modal').remove()">Назад</button>
-      ${canTake ? `<button class="btn" onclick="acceptOrder('${o.id}')">Принять</button>` : `<span class="muted">Недоступно для вашей роли</span>`}
+      ${canTake ? `<button class="btn" onclick="acceptOrder('${o.id}')">Принять</button>` : `<div class="error">Ваш ранг не позволяет взять заказ данного уровня</div>`}
     </div>
   </div>`;
   document.body.appendChild(modal);
@@ -812,19 +840,20 @@ function acceptOrder(id) {
 
 function adminAcceptedHtml() {
   const u = state.currentUser;
-  const orders = getOrders().filter(o => o.masterId === u.id && ['accepted','invited','in_progress','finished'].includes(o.status));
+  const orders = getOrders().filter(o => o.masterId === u.id && !['completed','cancelled'].includes(o.status));
   if (!orders.length) return `<p class="muted">Нет принятых заказов</p>`;
-
   let html = '';
   for (const o of orders) {
-    const statusText = STATUS_NAMES[o.status];
     html += `<div class="order-card" style="cursor:default">
       <div class="row"><b>Заказ №${o.number}</b><span class="muted">${esc(o.clientName)}</span></div>
-      <div class="status">${esc(statusText)}</div>
+      <div class="status">${esc(STATUS_NAMES[o.status])}</div>
       <div class="row mt">
-        ${o.status === 'accepted' ? `<button class="btn sm" onclick="setOrderStatus('${o.id}','invited')">Пригласить</button>` : ''}
-        ${o.status === 'invited' ? `<button class="btn sm" onclick="setOrderStatus('${o.id}','in_progress')">Начать массаж</button>` : ''}
-        ${o.status === 'in_progress' ? `<button class="btn sm" onclick="setOrderStatus('${o.id}','finished')">Завершить</button>` : ''}
+        ${o.status === 'accepted' ? `<button class="btn sm" onclick="setOrderStatus('${o.id}','master_ready')">Массажист готов</button>` : ''}
+        ${o.status === 'master_ready' ? `<button class="btn sm" onclick="setOrderStatus('${o.id}','in_progress')">Начать работа</button>` : ''}
+        ${o.status === 'in_progress' ? `<button class="btn sm" onclick="setOrderStatus('${o.id}','finished')">Закончить работу</button>` : ''}
+        ${o.status === 'finished' ? `<button class="btn sm" onclick="setOrderStatus('${o.id}','paid')">Оплачено</button>` : ''}
+        ${o.status === 'paid' ? `<button class="btn sm" onclick="completeOrder('${o.id}')">Закончить заказ</button>` : ''}
+        <button class="btn sm danger" onclick="adminCancelOrder('${o.id}')">Отменить</button>
       </div>
     </div>`;
   }
@@ -840,23 +869,51 @@ function setOrderStatus(id, status) {
   render();
 }
 
+function completeOrder(id) {
+  const orders = getOrders();
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = 'completed';
+  saveOrders(orders);
+  render();
+}
+
+function adminCancelOrder(id) {
+  const orders = getOrders();
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const wasAbonement = o.usedAbonement;
+  o.status = 'cancelled';
+  saveOrders(orders);
+
+  // Возврат абонемента, если отменил админ
+  if (wasAbonement) {
+    const users = getUsers();
+    const usr = users.find(x => x.id === o.userId);
+    if (usr) {
+      if (!usr.abonement) usr.abonement = { count: 0, expiresAt: new Date(Date.now() + 30 * 86400000).toISOString() };
+      usr.abonement.count += 1;
+      saveUsers(users);
+    }
+  }
+  render();
+}
+
 function adminVipHtml() {
   const reqs = getVipReqs();
   if (!reqs.length) return `<p class="muted">Заявок нет</p>`;
   const u = state.currentUser;
+  const canDecide = u.role === 'main_admin';
+  const canPaid = ROLE_LEVEL[u.role] >= 4;
   let html = '';
   for (const r of reqs.slice().reverse()) {
-    const canDecide = u.role === 'main_admin';
     html += `<div class="order-card" style="cursor:default">
       <div class="row"><b>${esc(r.userName)}</b><span class="vip-badge ${r.vipType}">${VIP_NAMES[r.vipType]}</span></div>
       <div class="muted">Статус: ${r.status}</div>
       ${r.reason ? `<div class="muted">Причина: ${esc(r.reason)}</div>` : ''}
       <div class="row mt">
-        ${canDecide && r.status === 'pending' ? `
-          <button class="btn sm" onclick="approveVip('${r.id}')">Одобрить</button>
-          <button class="btn sm danger" onclick="rejectVip('${r.id}')">Отклонить</button>
-        ` : ''}
-        ${r.status === 'approved' && (u.role === 'main_admin' || u.role === 'admin') ? `<button class="btn sm" onclick="paidVip('${r.id}')">Оплачено</button>` : ''}
+        ${canDecide && r.status === 'pending' ? `<button class="btn sm" onclick="approveVip('${r.id}')">Одобрить</button><button class="btn sm danger" onclick="rejectVip('${r.id}')">Отклонить</button>` : ''}
+        ${r.status === 'approved' && canPaid ? `<button class="btn sm" onclick="paidVip('${r.id}')">Оплачено</button>` : ''}
       </div>
     </div>`;
   }
@@ -900,7 +957,7 @@ function paidVip(id) {
 function adminReviewsHtml() {
   const reviews = getReviews();
   if (!reviews.length) return `<p class="muted">Отзывов нет</p>`;
-  const canReply = ['admin','main_admin'].includes(state.currentUser.role);
+  const canReply = isModeratorPlus(state.currentUser);
   let html = '';
   for (const r of reviews.slice().reverse()) {
     html += `<div class="order-card" style="cursor:default">
@@ -926,7 +983,7 @@ function replyReview(id) {
 }
 
 function adminStatsHtml() {
-  const orders = getOrders().filter(o => o.status === 'finished');
+  const orders = getOrders().filter(o => o.status === 'completed');
   const byType = {};
   for (const o of orders) {
     const key = o.type === 'other' ? `Другое: ${o.typeCustom}` : (MASSAGES.find(m => m.key === o.type)?.title || o.type);
@@ -934,16 +991,14 @@ function adminStatsHtml() {
   }
   if (!Object.keys(byType).length) return `<p class="muted">Завершённых заказов нет</p>`;
   let html = `<table><thead><tr><th>Тип массажа</th><th>Количество</th></tr></thead><tbody>`;
-  for (const [k, v] of Object.entries(byType).sort((a,b) => b[1] - a[1])) {
-    html += `<tr><td>${esc(k)}</td><td>${v}</td></tr>`;
-  }
+  for (const [k, v] of Object.entries(byType).sort((a,b) => b[1] - a[1])) html += `<tr><td>${esc(k)}</td><td>${v}</td></tr>`;
   html += `<tr><th>Всего</th><th>${orders.length}</th></tr></tbody></table>`;
   return html;
 }
 
 function adminSettingsHtml() {
   const s = getSettings();
-  const canEdit = ['admin','main_admin'].includes(state.currentUser.role);
+  const canEdit = ROLE_LEVEL[state.currentUser.role] >= 4;
   if (!canEdit) return `<p class="muted">Только администратор может менять настройки</p>`;
   return `<div class="form" style="max-width:600px">
     <h3>Тексты сайта</h3>
@@ -987,17 +1042,12 @@ function adminRolesHtml() {
   const users = getUsers();
   let html = `<table><thead><tr><th>ФИО</th><th>Текущая роль</th><th>Новая роль</th></tr></thead><tbody>`;
   for (const u of users) {
-    if (u.role === 'main_admin') continue;
-    const options = ['user','master','master_vip','moderator','admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${ROLE_NAMES[r]}</option>`).join('');
-    html += `<tr>
-      <td>${esc(u.fullName)}</td>
-      <td>${ROLE_NAMES[u.role]}</td>
+    const options = ['user','master','master_vip','moderator','admin','main_admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${ROLE_NAMES[r]}</option>`).join('');
+    html += `<tr><td>${esc(u.fullName)}</td><td>${ROLE_NAMES[u.role]}</td>
       <td><select id="role_${u.id}">${options}</select>
-        <button class="btn sm" onclick="changeRole('${u.id}')">Изменить</button></td>
-    </tr>`;
+      <button class="btn sm" onclick="changeRole('${u.id}')">Изменить</button></td></tr>`;
   }
-  html += `</tbody></table>`;
-  return html;
+  return html + `</tbody></table>`;
 }
 
 function changeRole(userId) {
@@ -1012,8 +1062,9 @@ function changeRole(userId) {
 }
 
 /* ========== ГЛАВНЫЙ РЕНДЕР ========== */
-function render() {
+async function render() {
   initDB();
+  await ensureAdminPassword();
   state.currentUser = currentUser();
   if (state.currentUser && checkBan(state.currentUser)) {
     document.getElementById('app').innerHTML = '';
@@ -1027,11 +1078,11 @@ function render() {
   else if (state.page === 'profile') renderProfile();
   else if (state.page === 'vip') renderVip();
   else if (state.page === 'admin') renderAdmin();
+
+  if (state.currentUser) showReadyBanner();
 }
 
-// Событие storage для синхронизации между вкладками
 window.addEventListener('storage', () => render());
-
 render();
 </script>
 </body>
