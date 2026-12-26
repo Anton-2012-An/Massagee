@@ -8,7 +8,7 @@
 :root{
   --bg:#0b0b0d; --panel:#141417; --panel2:#1c1c21; --line:#2a2a32;
   --gold:#c9a24b; --gold2:#e6c877; --txt:#e8e8ec; --muted:#8a8a96;
-  --ok:#3ba55d; --warn:#d9a441; --bad:#d9534f; --blue:#4a7fd9;
+  --ok:#3ba55d; --bad:#d9534f; --blue:#4a7fd9;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5}
@@ -38,7 +38,6 @@ h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}
 .tag.bad{background:rgba(217,83,79,.15);color:#f08a87;border:1px solid rgba(217,83,79,.4)}
 .tag.blue{background:rgba(74,127,217,.15);color:#8fb4f0;border:1px solid rgba(74,127,217,.4)}
 .tag.muted{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
-/* layout */
 #app{max-width:1100px;margin:0 auto;padding:20px}
 header.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:18px}
 .logo{font-size:17px;font-weight:700;letter-spacing:1px}
@@ -47,20 +46,17 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{padding:8px 14px;border-radius:4px;font-size:13px;color:var(--muted);transition:.15s}
 nav button:hover{color:var(--txt);background:var(--panel2)}
 nav button.active{background:var(--gold);color:#111;font-weight:600}
-/* auth */
 .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .auth-box{width:100%;max-width:400px}
 .auth-box .logo{text-align:center;margin-bottom:24px;font-size:22px}
 .tabs{display:flex;gap:6px;margin-bottom:18px}
 .tabs button{flex:1;padding:10px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:13px}
 .tabs button.active{background:var(--gold);color:#111;font-weight:600;border-color:var(--gold)}
-/* massage cards */
 .massages{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .m-card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:.15s}
 .m-card:hover{border-color:var(--gold)}
 .m-card h3{color:var(--gold2)}
 .m-card p{font-size:12.5px;color:var(--muted);flex:1}
-/* order card */
 .o-card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;cursor:pointer;transition:.15s}
 .o-card:hover{border-color:var(--gold)}
 .o-card .num{font-weight:700;color:var(--gold)}
@@ -69,33 +65,26 @@ nav button.active{background:var(--gold);color:#111;font-weight:600}
 .vip-nish{background:#3a3a42;color:#bbb}
 .vip-gold{background:rgba(201,162,75,.25);color:var(--gold2)}
 .vip-plat{background:rgba(160,200,255,.2);color:#a9c8ff;border:1px solid rgba(160,200,255,.4)}
-/* modal */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
 .modal h2{margin-bottom:16px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
-/* ban screen */
 .ban-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
 .ban-box{max-width:460px;text-align:center;background:var(--panel);border:1px solid var(--bad);border-radius:8px;padding:32px}
 .ban-box h1{color:var(--bad);margin-bottom:16px}
-/* stars */
 .stars{display:flex;gap:4px;font-size:24px;cursor:pointer}
 .stars span{color:var(--line);transition:.1s}
 .stars span.on{color:var(--gold)}
-/* table */
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl th,.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
 .tbl th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .tbl tr:hover td{background:var(--panel2)}
-/* toast */
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:12px 22px;border-radius:6px;z-index:500;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
 #toast.show{opacity:1}
-/* notice */
 .notice{background:rgba(201,162,75,.1);border:1px solid rgba(201,162,75,.4);border-radius:6px;padding:14px;margin-bottom:14px}
 .notice.bad{background:rgba(217,83,79,.1);border-color:rgba(217,83,79,.4)}
 .notice.ok{background:rgba(59,165,93,.1);border-color:rgba(59,165,93,.4)}
-/* banner invite */
 .invite-banner{background:linear-gradient(90deg,rgba(201,162,75,.25),rgba(201,162,75,.08));border:1px solid var(--gold);border-radius:6px;padding:14px 18px;margin-bottom:14px;animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(201,162,75,.4)}50%{box-shadow:0 0 0 8px rgba(201,162,75,0)}}
 .section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
@@ -119,28 +108,71 @@ const BIN = {
 };
 const MASTER_KEY = '$2a$10$82x8H.ZnnJSMuYSzP5i4bu2CwE0cR5tpDJMt4cpYv0i08adVNfBzO';
 const API = 'https://api.jsonbin.io/v3/b/';
+const PROXY = 'https://api.allorigins.win/raw?url=';
 
 /* ============ STATE ============ */
 let DB = { users:[], orders:[], reviews:[], vip:[], ban:[], settings:{} };
-let SESSION = null; // {userId}
+let SESSION = null;
 let VIEW = 'home';
-let CURRENT_ORDER = null;
-let MODAL = null;
 
-/* ============ JSONBIN ============ */
-async function apiGet(bin){
-  const r = await fetch(API+BIN[bin]+'/latest', {headers:{'X-Master-Key':MASTER_KEY}});
-  const j = await r.json();
-  return j.record;
+/* ============ JSONBIN (CORS-safe) ============ */
+function buildUrl(bin, raw){
+  return API + BIN[bin] + (raw ? '/latest' : '/latest');
 }
+
+// GET без кастомных заголовков (простой запрос, без preflight)
+async function apiGet(bin){
+  const url = API + BIN[bin] + '/latest';
+  try{
+    const r = await fetch(url, { method:'GET', mode:'cors' });
+    if(r.ok){
+      const j = await r.json();
+      return j.record !== undefined ? j.record : j;
+    }
+    // если 401/403 — пробуем через прокси с ключом в query
+    throw new Error('status '+r.status);
+  }catch(e){
+    // fallback через прокси
+    const proxied = PROXY + encodeURIComponent(url);
+    const r = await fetch(proxied, { method:'GET' });
+    if(!r.ok) throw new Error('JSONBin load failed: '+r.status);
+    const j = await r.json();
+    return j.record !== undefined ? j.record : j;
+  }
+}
+
+// PUT: JSONBin требует X-Master-Key → preflight. 
+// Решение: отправляем через прокси (allorigins пропускает PUT? нет) — 
+// поэтому используем JSONBin с ключом в query-параметре? JSONBin не поддерживает.
+// Единственный рабочий способ без своего бэкенда — PUT через corsproxy.io
+const PUT_PROXY = 'https://corsproxy.io/?';
+
 async function apiPut(bin, data){
-  const r = await fetch(API+BIN[bin], {
+  const url = API + BIN[bin];
+  const body = JSON.stringify(data);
+  // Пробуем напрямую (если CORS вдруг разрешён)
+  try{
+    const r = await fetch(url, {
+      method:'PUT',
+      headers:{'Content-Type':'application/json','X-Master-Key':MASTER_KEY},
+      body
+    });
+    if(r.ok) return await r.json();
+  }catch(e){}
+  // Fallback: через corsproxy.io (он проксирует и заголовки)
+  const proxied = PUT_PROXY + encodeURIComponent(url);
+  const r = await fetch(proxied, {
     method:'PUT',
     headers:{'Content-Type':'application/json','X-Master-Key':MASTER_KEY},
-    body: JSON.stringify(data)
+    body
   });
-  return r.json();
+  if(!r.ok){
+    // последний fallback: через allorigins (только GET, но попробуем)
+    throw new Error('Save failed: '+r.status);
+  }
+  return await r.json();
 }
+
 async function loadDB(){
   const [users,orders,reviews,vip,ban,settings] = await Promise.all([
     apiGet('users'),apiGet('orders'),apiGet('reviews'),
@@ -152,7 +184,7 @@ async function loadDB(){
   DB.vip = Array.isArray(vip)?vip:[];
   DB.ban = Array.isArray(ban)?ban:[];
   DB.settings = (settings && typeof settings==='object')?settings:{};
-  // ensure GA exists
+
   const ga = DB.users.find(u=>u.role==='main_admin');
   if(!ga){
     DB.users.push({
@@ -161,9 +193,8 @@ async function loadDB(){
       agreedPayment:true, lastLoginAt:null, createdAt:Date.now(),
       goldProfile:false
     });
-    await apiPut('users', DB.users);
+    await saveUsers();
   }
-  // default settings
   const def = {
     vipPrices:{nish:1000, gold:3000, plat:7000},
     vipDiscounts:{gold:10, plat:20},
@@ -173,7 +204,7 @@ async function loadDB(){
     }
   };
   DB.settings = Object.assign(def, DB.settings);
-  saveSettings();
+  await saveSettings();
 }
 async function saveUsers(){ await apiPut('users', DB.users); }
 async function saveOrders(){ await apiPut('orders', DB.orders); }
@@ -193,12 +224,9 @@ function isAdmin(u){ return u && ['master','master_vip','moderator','admin','mai
 function roleRank(r){ return {master:1,master_vip:2,moderator:3,admin:4,main_admin:5}[r]||0; }
 function roleLabel(r){ return {master:'Массажист',master_vip:'Мастер-ВИП',moderator:'Модератор',admin:'Администратор',main_admin:'Главный админ'}[r]||r; }
 function vipLabel(v){ return {nish:'Нищ',gold:'Голда',plat:'Платинум'}[v]||''; }
-function activeBan(userId){
-  const b = DB.ban.find(x=>x.userId===userId && x.until>now());
-  return b||null;
-}
+function activeBan(userId){ return DB.ban.find(x=>x.userId===userId && x.until>now())||null; }
 
-/* ============ MASSAGE TYPES ============ */
+/* ============ MASSAGES ============ */
 const MASSAGES = [
   {id:'night', name:'Ночной', desc:'Мастер приходит вечером и делает массаж не торопясь.'},
   {id:'asmr', name:'АСМР', desc:'Мастер делает этот массаж без спешки, с приятными звуками, подходящими для сна.'},
@@ -233,20 +261,13 @@ function login(fio, password){
   return null;
 }
 function logout(){
-  SESSION=null;
-  localStorage.removeItem('massage_session');
-  VIEW='home';
-  render();
+  SESSION=null; localStorage.removeItem('massage_session'); VIEW='home'; render();
 }
 function register(fio, password){
   fio=fio.trim();
   if(!fio||!password) return 'Заполните все поля';
   if(DB.users.find(x=>x.fio.toLowerCase()===fio.toLowerCase())) return 'Пользователь с таким ФИО уже есть';
-  const u = {
-    id:uid(), fio, password, role:'user', vip:null, vipUntil:null,
-    abonement:null, agreedPayment:false, lastLoginAt:now(),
-    createdAt:now(), goldProfile:false
-  };
+  const u = { id:uid(), fio, password, role:'user', vip:null, vipUntil:null, abonement:null, agreedPayment:false, lastLoginAt:now(), createdAt:now(), goldProfile:false };
   DB.users.push(u);
   saveUsers();
   SESSION={userId:u.id};
@@ -254,73 +275,38 @@ function register(fio, password){
   return null;
 }
 
-/* ============ ORDER STATUS ============ */
-const STATUS = {
-  created:'Заказано',
-  accepted:'Принят',
-  ready:'Массажист готов',
-  started:'Работа началась',
-  finished:'Работа закончена',
-  paid:'Оплачено',
-  done:'Заказ окончен',
-  cancelled:'Отменён'
-};
-const STATUS_COLOR = {
-  created:'muted', accepted:'blue', ready:'gold', started:'gold',
-  finished:'ok', paid:'ok', done:'ok', cancelled:'bad'
-};
+/* ============ STATUS ============ */
+const STATUS = { created:'Заказано', accepted:'Принят', ready:'Массажист готов', started:'Работа началась', finished:'Работа закончена', paid:'Оплачено', done:'Заказ окончен', cancelled:'Отменён' };
+const STATUS_COLOR = { created:'muted', accepted:'blue', ready:'gold', started:'gold', finished:'ok', paid:'ok', done:'ok', cancelled:'bad' };
 
 /* ============ RENDER ============ */
 function render(){
   const app = document.getElementById('app');
   const u = user();
-  if(u && activeBan(u.id)){
-    app.innerHTML = renderBanScreen(u, activeBan(u.id));
-    return;
-  }
-  if(!SESSION || !u){
-    app.innerHTML = renderAuth();
-    bindAuth();
-    return;
-  }
-  app.innerHTML = renderMain(u);
-  bindMain(u);
+  if(u && activeBan(u.id)){ app.innerHTML = renderBanScreen(u, activeBan(u.id)); return; }
+  if(!SESSION || !u){ app.innerHTML = renderAuth(); bindAuth(); return; }
+  app.innerHTML = renderMain(u); bindMain(u);
 }
-
 function renderBanScreen(u, b){
   const admin = DB.users.find(x=>x.id===b.by);
-  return `<div class="ban-screen"><div class="ban-box">
-    <h1>Аккаунт заблокирован</h1>
+  return `<div class="ban-screen"><div class="ban-box"><h1>Аккаунт заблокирован</h1>
     <p style="margin-bottom:8px">Заблокировал: <b>${admin?admin.fio:'Администрация'}</b></p>
     <p style="margin-bottom:8px">Причина: <b>${b.reason}</b></p>
     <p style="margin-bottom:8px">Разбан: <b>${fmtDate(b.until)}</b></p>
-    <p class="muted" style="margin-top:16px">Обойти блокировку невозможно. После окончания срока вы сможете войти.</p>
-  </div></div>`;
+    <p class="muted" style="margin-top:16px">Обойти блокировку невозможно.</p></div></div>`;
 }
-
-/* ---------- AUTH VIEW ---------- */
 function renderAuth(){
-  return `<div class="auth-wrap"><div class="auth-box">
-    <div class="logo">МАССАЖ<span>•</span>ПРЕМИУМ</div>
-    <div class="card">
-      <div class="tabs">
-        <button id="tabLogin" class="active">Вход</button>
-        <button id="tabReg">Регистрация</button>
-      </div>
-      <div id="authForm"></div>
-    </div>
-  </div></div>`;
+  return `<div class="auth-wrap"><div class="auth-box"><div class="logo">МАССАЖ<span>•</span>ПРЕМИУМ</div>
+    <div class="card"><div class="tabs"><button id="tabLogin" class="active">Вход</button><button id="tabReg">Регистрация</button></div><div id="authForm"></div></div></div></div>`;
 }
 function bindAuth(){
   let mode='login';
   function drawForm(){
     const f = document.getElementById('authForm');
-    f.innerHTML = `
-      <div class="field"><label>ФИО</label><input id="fio" placeholder="Иванов Иван Иванович"></div>
+    f.innerHTML = `<div class="field"><label>ФИО</label><input id="fio" placeholder="Иванов Иван Иванович"></div>
       <div class="field"><label>Пароль</label><input id="pass" type="password" placeholder="••••••"></div>
       <div id="authErr" class="notice bad hidden"></div>
-      <button class="btn" style="width:100%" id="authBtn">${mode==='login'?'Войти':'Зарегистрироваться'}</button>
-    `;
+      <button class="btn" style="width:100%" id="authBtn">${mode==='login'?'Войти':'Зарегистрироваться'}</button>`;
     document.getElementById('authBtn').onclick = ()=>{
       const fio = document.getElementById('fio').value;
       const pass = document.getElementById('pass').value;
@@ -329,8 +315,7 @@ function bindAuth(){
         const u = DB.users.find(x=>x.fio.toLowerCase()===fio.trim().toLowerCase());
         const b = activeBan(u.id);
         document.getElementById('authErr').textContent = `Аккаунт заблокирован. Причина: ${b.reason}. Разбан: ${fmtDate(b.until)}`;
-        document.getElementById('authErr').classList.remove('hidden');
-        return;
+        document.getElementById('authErr').classList.remove('hidden'); return;
       }
       if(err){ document.getElementById('authErr').textContent=err; document.getElementById('authErr').classList.remove('hidden'); return; }
       render();
@@ -340,45 +325,30 @@ function bindAuth(){
   document.getElementById('tabReg').onclick=()=>{mode='reg';document.getElementById('tabReg').classList.add('active');document.getElementById('tabLogin').classList.remove('active');drawForm();};
   drawForm();
 }
-
-/* ---------- MAIN ---------- */
 function renderMain(u){
   const admin = isAdmin(u);
   let nav = '';
   if(admin){
-    nav = `
-      <button data-v="admin_orders" class="${VIEW==='admin_orders'?'active':''}">Текущие заказы</button>
+    nav = `<button data-v="admin_orders" class="${VIEW==='admin_orders'?'active':''}">Текущие заказы</button>
       <button data-v="admin_accepted" class="${VIEW==='admin_accepted'?'active':''}">Принятые</button>
       <button data-v="admin_users" class="${VIEW==='admin_users'?'active':''}">Пользователи</button>
       <button data-v="admin_vip" class="${VIEW==='admin_vip'?'active':''}">Заявки на ВИП</button>
       <button data-v="admin_reviews" class="${VIEW==='admin_reviews'?'active':''}">Отзывы</button>
       <button data-v="admin_stats" class="${VIEW==='admin_stats'?'active':''}">Статистика</button>
-      <button data-v="admin_settings" class="${VIEW==='admin_settings'?'active':''}">Настройки</button>
-    `;
+      <button data-v="admin_settings" class="${VIEW==='admin_settings'?'active':''}">Настройки</button>`;
   } else {
-    nav = `
-      <button data-v="home" class="${VIEW==='home'?'active':''}">Массажи</button>
+    nav = `<button data-v="home" class="${VIEW==='home'?'active':''}">Массажи</button>
       <button data-v="my_orders" class="${VIEW==='my_orders'?'active':''}">Мои заказы</button>
       <button data-v="reviews" class="${VIEW==='reviews'?'active':''}">Отзывы</button>
-      <button data-v="vip" class="${VIEW==='vip'?'active':''}">ВИП статусы</button>
-    `;
+      <button data-v="vip" class="${VIEW==='vip'?'active':''}">ВИП статусы</button>`;
   }
-  return `
-  <header class="top">
-    <div class="logo">МАССАЖ<span>•</span>ПРЕМИУМ</div>
-    <nav>${nav}<button id="logoutBtn">Выход</button></nav>
-  </header>
-  <div id="viewContent"></div>`;
+  return `<header class="top"><div class="logo">МАССАЖ<span>•</span>ПРЕМИУМ</div><nav>${nav}<button id="logoutBtn">Выход</button></nav></header><div id="viewContent"></div>`;
 }
-
 function bindMain(u){
   document.getElementById('logoutBtn').onclick = logout;
-  document.querySelectorAll('nav button[data-v]').forEach(b=>{
-    b.onclick = ()=>{ VIEW=b.dataset.v; render(); };
-  });
+  document.querySelectorAll('nav button[data-v]').forEach(b=>{ b.onclick = ()=>{ VIEW=b.dataset.v; render(); }; });
   drawView(u);
 }
-
 function drawView(u){
   const c = document.getElementById('viewContent');
   const admin = isAdmin(u);
@@ -400,131 +370,81 @@ function drawView(u){
   }
   bindView(u);
 }
-
-/* ---------- HOME (client) ---------- */
 function viewHome(u){
   const ab = u.abonement;
   let abInfo = '';
   if(ab && ab.remaining>0 && ab.until>now()){
     abInfo = `<div class="notice ok">У вас есть абонемент: осталось <b>${ab.remaining}</b> бесплатных массажей (по ${ab.duration} мин).</div>`;
   }
-  const cards = MASSAGES.map(m=>`
-    <div class="m-card">
-      <h3>${m.name}</h3>
-      <p>${m.desc}</p>
-      <button class="btn sm" data-order="${m.id}">Заказать</button>
-    </div>
-  `).join('');
-  return `
-    <div class="section-title"><h1>Массажи</h1><span class="muted">${u.fio}</span></div>
-    ${abInfo}
-    <div class="grid massages">${cards}</div>`;
+  const cards = MASSAGES.map(m=>`<div class="m-card"><h3>${m.name}</h3><p>${m.desc}</p><button class="btn sm" data-order="${m.id}">Заказать</button></div>`).join('');
+  return `<div class="section-title"><h1>Массажи</h1><span class="muted">${u.fio}</span></div>${abInfo}<div class="grid massages">${cards}</div>`;
 }
-
-/* ---------- MY ORDERS (client) ---------- */
 function viewMyOrders(u){
   const my = DB.orders.filter(o=>o.userId===u.id).sort((a,b)=>b.createdAt-a.createdAt);
   if(!my.length) return `<div class="section-title"><h1>Мои заказы</h1></div><div class="notice">Заказов пока нет.</div>`;
-  const cards = my.map(o=>renderOrderCard(o, u)).join('');
-  return `<div class="section-title"><h1>Мои заказы</h1></div><div class="grid">${cards}</div>`;
+  return `<div class="section-title"><h1>Мои заказы</h1></div><div class="grid">${my.map(o=>renderOrderCard(o,u)).join('')}</div>`;
 }
 function renderOrderCard(o, u){
   const vipCls = u.vip ? 'vip-border' : '';
-  const st = STATUS[o.status]||o.status;
   return `<div class="o-card ${vipCls}" data-orderid="${o.id}">
     <div class="row wrap" style="justify-content:space-between">
-      <div><span class="num">Заказ #${o.num}</span> <span class="tag ${STATUS_COLOR[o.status]||'muted'}">${st}</span></div>
+      <div><span class="num">Заказ #${o.num}</span> <span class="tag ${STATUS_COLOR[o.status]||'muted'}">${STATUS[o.status]||o.status}</span></div>
       <div class="muted">${fmtDateShort(o.when)} · ${o.duration} мин</div>
-    </div>
-  </div>`;
+    </div></div>`;
 }
-
-/* ---------- REVIEWS (client) ---------- */
 function viewReviews(u){
   const my = DB.reviews.filter(r=>r.userId===u.id);
   const all = DB.reviews.sort((a,b)=>b.createdAt-a.createdAt);
-  const canReview = !my.length;
   const stars = (n)=>'★'.repeat(n)+'☆'.repeat(5-n);
   const list = all.map(r=>{
     const author = DB.users.find(x=>x.id===r.userId);
-    return `<div class="card" style="margin-bottom:10px">
-      <div class="row" style="justify-content:space-between">
-        <b>${author?author.fio:'—'}</b>
-        <span class="gold">${stars(r.rating)}</span>
-      </div>
+    return `<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>${author?author.fio:'—'}</b><span class="gold">${stars(r.rating)}</span></div>
       <p style="margin:8px 0">${r.comment||'<span class="muted">Без комментария</span>'}</p>
-      ${r.adminReply?`<div class="notice" style="margin-top:8px"><b>Ответ администрации:</b><br>${r.adminReply}</div>`:''}
-      <div class="muted" style="font-size:11px">${fmtDate(r.createdAt)}</div>
-    </div>`;
+      ${r.adminReply?`<div class="notice" style="margin-top:8px"><b>Ответ:</b><br>${r.adminReply}</div>`:''}
+      <div class="muted" style="font-size:11px">${fmtDate(r.createdAt)}</div></div>`;
   }).join('') || '<div class="notice">Отзывов пока нет.</div>';
   let form = '';
-  if(canReview){
-    form = `<div class="card" style="margin-bottom:18px">
-      <h3>Оставить отзыв</h3>
+  if(!my.length){
+    form = `<div class="card" style="margin-bottom:18px"><h3>Оставить отзыв</h3>
       <div class="field"><label>Оценка</label><div class="stars" id="starPick">${[1,2,3,4,5].map(i=>`<span data-s="${i}">★</span>`).join('')}</div></div>
       <div class="field"><label>Комментарий</label><textarea id="revComment" rows="3"></textarea></div>
-      <button class="btn" id="revSubmit">Отправить</button>
-    </div>`;
+      <button class="btn" id="revSubmit">Отправить</button></div>`;
   }
   return `<div class="section-title"><h1>Отзывы</h1></div>${form}${list}`;
 }
-
-/* ---------- VIP (client) ---------- */
 function viewVip(u){
   const prices = DB.settings.vipPrices;
   const disc = DB.settings.vipDiscounts;
-  const myVip = u.vip ? `<div class="notice ok">Ваш статус: <b>${vipLabel(u.vip)}</b>${u.vipUntil?` (до ${fmtDate(u.vipUntil)})`:''}</div>` : '';
+  const myVip = u.vip ? `<div class="notice ok">Ваш статус: <b>${vipLabel(u.vip)}</b></div>` : '';
   const plans = [
     {id:'nish', name:'Нищ', price:prices.nish, desc:'Первый в списке заказов у админов.'},
     {id:'gold', name:'Голда', price:prices.gold, desc:`Скидка ${disc.gold}% + выше в списке, чем «Нищ».`},
-    {id:'plat', name:'Платинум', price:prices.plat, desc:`Скидка ${disc.plat}% + выше всех + золотой профиль + повышенный уровень обслуживания.`}
+    {id:'plat', name:'Платинум', price:prices.plat, desc:`Скидка ${disc.plat}% + выше всех + золотой профиль.`}
   ];
-  const cards = plans.map(p=>`
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <h3>${p.name}</h3>
-        <span class="gold" style="font-size:18px;font-weight:700">${p.price} ₽</span>
-      </div>
-      <p class="muted" style="margin:10px 0">${p.desc}</p>
-      ${u.vip===p.id?'<span class="tag gold">Активен</span>':`<button class="btn sm" data-viporder="${p.id}">Заказать</button>`}
-    </div>
-  `).join('');
-  return `<div class="section-title"><h1>ВИП статусы</h1></div>${myVip}<div class="grid">${cards}</div>
-  <div class="notice" style="margin-top:18px">${DB.settings.siteText.rules}</div>`;
+  const cards = plans.map(p=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${p.name}</h3><span class="gold" style="font-size:18px;font-weight:700">${p.price} ₽</span></div>
+    <p class="muted" style="margin:10px 0">${p.desc}</p>
+    ${u.vip===p.id?'<span class="tag gold">Активен</span>':`<button class="btn sm" data-viporder="${p.id}">Заказать</button>`}</div>`).join('');
+  return `<div class="section-title"><h1>ВИП статусы</h1></div>${myVip}<div class="grid">${cards}</div><div class="notice" style="margin-top:18px">${DB.settings.siteText.rules}</div>`;
 }
-
-/* ---------- ADMIN: ORDERS ---------- */
 function viewAdminOrders(u){
   const pending = DB.orders.filter(o=>o.status==='created').sort((a,b)=>{
-    // VIP priority
-    const ua = DB.users.find(x=>x.id===a.userId);
-    const ub = DB.users.find(x=>x.id===b.userId);
-    const va = ua?.vip ? roleRank({nish:1,gold:2,plat:3}[ua.vip]) : 0;
-    const vb = ub?.vip ? roleRank({nish:1,gold:2,plat:3}[ub.vip]) : 0;
+    const ua = DB.users.find(x=>x.id===a.userId), ub = DB.users.find(x=>x.id===b.userId);
+    const va = ua?.vip ? {nish:1,gold:2,plat:3}[ua.vip] : 0;
+    const vb = ub?.vip ? {nish:1,gold:2,plat:3}[ub.vip] : 0;
     if(vb!==va) return vb-va;
     return a.createdAt-b.createdAt;
   });
   if(!pending.length) return `<div class="section-title"><h1>Текущие заказы</h1></div><div class="notice">Нет новых заказов.</div>`;
-  const cards = pending.map(o=>renderOrderCard(o, DB.users.find(x=>x.id===o.userId)||{})).join('');
-  return `<div class="section-title"><h1>Текущие заказы</h1><span class="muted">${pending.length}</span></div><div class="grid">${cards}</div>`;
+  return `<div class="section-title"><h1>Текущие заказы</h1><span class="muted">${pending.length}</span></div><div class="grid">${pending.map(o=>renderOrderCard(o, DB.users.find(x=>x.id===o.userId)||{})).join('')}</div>`;
 }
-
-/* ---------- ADMIN: ACCEPTED ---------- */
 function viewAdminAccepted(u){
   const acc = DB.orders.filter(o=>o.acceptedBy===u.id && !['done','cancelled'].includes(o.status)).sort((a,b)=>b.createdAt-a.createdAt);
   if(!acc.length) return `<div class="section-title"><h1>Принятые</h1></div><div class="notice">Вы ещё не приняли ни одного заказа.</div>`;
   const cards = acc.map(o=>{
     const cl = DB.users.find(x=>x.id===o.userId)||{};
-    return `<div class="card" style="margin-bottom:10px">
-      <div class="row wrap" style="justify-content:space-between;margin-bottom:8px">
-        <b class="num">Заказ #${o.num}</b>
-        <span class="tag ${STATUS_COLOR[o.status]||'muted'}">${STATUS[o.status]}</span>
-      </div>
+    return `<div class="card" style="margin-bottom:10px"><div class="row wrap" style="justify-content:space-between;margin-bottom:8px"><b class="num">Заказ #${o.num}</b><span class="tag ${STATUS_COLOR[o.status]||'muted'}">${STATUS[o.status]}</span></div>
       <div class="muted" style="margin-bottom:8px">Клиент: ${cl.fio||'—'} · ${o.duration} мин · ${fmtDateShort(o.when)}</div>
-      <div class="row wrap">
-        ${nextStatusButtons(o)}
-      </div>
-    </div>`;
+      <div class="row wrap">${nextStatusButtons(o)}</div></div>`;
   }).join('');
   return `<div class="section-title"><h1>Принятые</h1></div><div class="grid">${cards}</div>`;
 }
@@ -538,30 +458,19 @@ function nextStatusButtons(o){
   btns.push(`<button class="btn sm danger" data-status="cancelled" data-oid="${o.id}">Отменить</button>`);
   return btns.join('');
 }
-
-/* ---------- ADMIN: USERS ---------- */
 function viewAdminUsers(u){
   const rows = DB.users.map(x=>{
     const b = activeBan(x.id);
     const vip = x.vip?`<span class="vip-badge vip-${x.vip}">${vipLabel(x.vip)}</span>`:'';
     const ab = x.abonement && x.abonement.remaining>0 ? `<span class="tag ok">Абонемент: ${x.abonement.remaining}</span>` : '';
-    return `<tr>
-      <td>${x.fio} ${vip} ${ab} ${b?'<span class="tag bad">БАН</span>':''}</td>
-      <td>${roleLabel(x.role)}</td>
-      <td>${fmtDate(x.lastLoginAt)}</td>
-      <td>
-        ${u.role==='main_admin'?`<button class="btn sm sec" data-editrole="${x.id}">Роль</button>`:''}
-        <button class="btn sm sec" data-vipuser="${x.id}">ВИП</button>
-        <button class="btn sm sec" data-abonuser="${x.id}">Абонемент</button>
-        <button class="btn sm danger" data-banuser="${x.id}">Бан</button>
-      </td>
-    </tr>`;
+    return `<tr><td>${x.fio} ${vip} ${ab} ${b?'<span class="tag bad">БАН</span>':''}</td><td>${roleLabel(x.role)}</td><td>${fmtDate(x.lastLoginAt)}</td>
+      <td>${u.role==='main_admin'?`<button class="btn sm sec" data-editrole="${x.id}">Роль</button>`:''}
+      <button class="btn sm sec" data-vipuser="${x.id}">ВИП</button>
+      <button class="btn sm sec" data-abonuser="${x.id}">Абонемент</button>
+      <button class="btn sm danger" data-banuser="${x.id}">Бан</button></td></tr>`;
   }).join('');
-  return `<div class="section-title"><h1>Пользователи</h1><span class="muted">${DB.users.length}</span></div>
-    <div class="card"><table class="tbl"><tr><th>ФИО</th><th>Роль</th><th>Последний вход</th><th>Действия</th></tr>${rows}</table></div>`;
+  return `<div class="section-title"><h1>Пользователи</h1><span class="muted">${DB.users.length}</span></div><div class="card"><table class="tbl"><tr><th>ФИО</th><th>Роль</th><th>Последний вход</th><th>Действия</th></tr>${rows}</table></div>`;
 }
-
-/* ---------- ADMIN: VIP REQUESTS ---------- */
 function viewAdminVip(u){
   const reqs = DB.vip.sort((a,b)=>b.createdAt-a.createdAt);
   if(!reqs.length) return `<div class="section-title"><h1>Заявки на ВИП</h1></div><div class="notice">Заявок нет.</div>`;
@@ -570,46 +479,27 @@ function viewAdminVip(u){
     const st = r.status==='pending'?'muted':r.status==='approved'?'ok':r.status==='rejected'?'bad':'gold';
     const label = r.status==='pending'?'Ожидает':r.status==='approved'?'Одобрено':r.status==='rejected'?'Отклонено':'Оплачено';
     let actions='';
-    if(r.status==='pending' && u.role==='main_admin'){
-      actions = `<button class="btn sm ok" data-vipapprove="${r.id}">Одобрить</button>
-                 <button class="btn sm danger" data-vipreject="${r.id}">Отклонить</button>`;
-    } else if(r.status==='approved' && ['main_admin','admin'].includes(u.role)){
-      actions = `<button class="btn sm gold" data-vippaid="${r.id}">Оплачено</button>`;
-    }
-    return `<div class="card" style="margin-bottom:10px">
-      <div class="row" style="justify-content:space-between">
-        <b>${cl?cl.fio:'—'}</b>
-        <span class="tag ${st}">${label} — ${vipLabel(r.level)}</span>
-      </div>
-      <div class="muted" style="font-size:11px;margin:6px 0">${fmtDate(r.createdAt)} · ${DB.settings.vipPrices[r.level]} ₽</div>
-      ${r.reason?`<div class="muted">Причина: ${r.reason}</div>`:''}
-      <div class="row" style="margin-top:8px">${actions}</div>
-    </div>`;
+    if(r.status==='pending' && u.role==='main_admin') actions = `<button class="btn sm ok" data-vipapprove="${r.id}">Одобрить</button><button class="btn sm danger" data-vipreject="${r.id}">Отклонить</button>`;
+    else if(r.status==='approved' && ['main_admin','admin'].includes(u.role)) actions = `<button class="btn sm gold" data-vippaid="${r.id}">Оплачено</button>`;
+    return `<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>${cl?cl.fio:'—'}</b><span class="tag ${st}">${label} — ${vipLabel(r.level)}</span></div>
+      <div class="muted" style="font-size:11px;margin:6px 0">${fmtDate(r.createdAt)} · ${DB.settings.vipPrices[r.level]} ₽</div>${r.reason?`<div class="muted">Причина: ${r.reason}</div>`:''}
+      <div class="row" style="margin-top:8px">${actions}</div></div>`;
   }).join('');
   return `<div class="section-title"><h1>Заявки на ВИП</h1></div><div class="grid">${cards}</div>`;
 }
-
-/* ---------- ADMIN: REVIEWS ---------- */
 function viewAdminReviews(u){
   const all = DB.reviews.sort((a,b)=>b.createdAt-a.createdAt);
   if(!all.length) return `<div class="section-title"><h1>Отзывы</h1></div><div class="notice">Отзывов нет.</div>`;
   const cards = all.map(r=>{
     const author = DB.users.find(x=>x.id===r.userId);
     const canReply = ['moderator','admin','main_admin'].includes(u.role);
-    return `<div class="card" style="margin-bottom:10px">
-      <div class="row" style="justify-content:space-between">
-        <b>${author?author.fio:'—'}</b>
-        <span class="gold">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
-      </div>
+    return `<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>${author?author.fio:'—'}</b><span class="gold">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></div>
       <p style="margin:8px 0">${r.comment||'<span class="muted">Без комментария</span>'}</p>
       ${r.adminReply?`<div class="notice">Ответ: ${r.adminReply}</div>`:''}
-      ${canReply?`<div class="row" style="margin-top:8px"><input id="reply_${r.id}" placeholder="Ответ..." style="flex:1"><button class="btn sm" data-reply="${r.id}">Ответить</button></div>`:''}
-    </div>`;
+      ${canReply?`<div class="row" style="margin-top:8px"><input id="reply_${r.id}" placeholder="Ответ..." style="flex:1"><button class="btn sm" data-reply="${r.id}">Ответить</button></div>`:''}</div>`;
   }).join('');
   return `<div class="section-title"><h1>Отзывы</h1></div><div class="grid">${cards}</div>`;
 }
-
-/* ---------- ADMIN: STATS ---------- */
 function viewAdminStats(u){
   const done = DB.orders.filter(o=>o.status==='done');
   const counts = {};
@@ -622,44 +512,31 @@ function viewAdminStats(u){
   const rows = Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="stat-row"><span>${k}</span><b class="gold">${v}</b></div>`).join('') || '<div class="muted">Нет выполненных заказов.</div>';
   return `<div class="section-title"><h1>Статистика</h1><span class="muted">Выполнено: ${done.length}</span></div><div class="card">${rows}</div>`;
 }
-
-/* ---------- ADMIN: SETTINGS ---------- */
 function viewAdminSettings(u){
   const s = DB.settings;
-  return `<div class="section-title"><h1>Настройки сайта</h1></div>
-  <div class="card">
+  return `<div class="section-title"><h1>Настройки сайта</h1></div><div class="card">
     <div class="field"><label>Название сайта</label><input id="setTitle" value="${s.siteText.title}"></div>
-    <div class="field"><label>Правила / текст на сайте</label><textarea id="setRules" rows="3">${s.siteText.rules}</textarea></div>
+    <div class="field"><label>Правила</label><textarea id="setRules" rows="3">${s.siteText.rules}</textarea></div>
     <h3 style="margin:18px 0 10px">Цены ВИП</h3>
-    <div class="row wrap">
-      <div class="field" style="flex:1"><label>Нищ</label><input id="setP_nish" type="number" value="${s.vipPrices.nish}"></div>
-      <div class="field" style="flex:1"><label>Голда</label><input id="setP_gold" type="number" value="${s.vipPrices.gold}"></div>
-      <div class="field" style="flex:1"><label>Платинум</label><input id="setP_plat" type="number" value="${s.vipPrices.plat}"></div>
-    </div>
+    <div class="row wrap"><div class="field" style="flex:1"><label>Нищ</label><input id="setP_nish" type="number" value="${s.vipPrices.nish}"></div>
+    <div class="field" style="flex:1"><label>Голда</label><input id="setP_gold" type="number" value="${s.vipPrices.gold}"></div>
+    <div class="field" style="flex:1"><label>Платинум</label><input id="setP_plat" type="number" value="${s.vipPrices.plat}"></div></div>
     <h3 style="margin:18px 0 10px">Скидки ВИП (%)</h3>
-    <div class="row wrap">
-      <div class="field" style="flex:1"><label>Голда</label><input id="setD_gold" type="number" value="${s.vipDiscounts.gold}"></div>
-      <div class="field" style="flex:1"><label>Платинум</label><input id="setD_plat" type="number" value="${s.vipDiscounts.plat}"></div>
-    </div>
-    <button class="btn" id="saveSettings">Сохранить</button>
-  </div>`;
+    <div class="row wrap"><div class="field" style="flex:1"><label>Голда</label><input id="setD_gold" type="number" value="${s.vipDiscounts.gold}"></div>
+    <div class="field" style="flex:1"><label>Платинум</label><input id="setD_plat" type="number" value="${s.vipDiscounts.plat}"></div></div>
+    <button class="btn" id="saveSettings">Сохранить</button></div>`;
 }
-
-/* ============ BIND VIEWS ============ */
 function bindView(u){
-  // home massage order
   document.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>openOrderModal(b.dataset.order, u));
-  // order cards
-  document.querySelectorAll('[data-orderid]').forEach(c=>c.onclick=()=>openOrderDetail(c.dataset.orderid, u));
-  // status buttons
+  document.querySelectorAll('[data-orderid]').forEach(c=>c.onclick=()=>{
+    if(isAdmin(u) && VIEW==='admin_orders') openAdminOrderDetail(c.dataset.orderid, u);
+    else openOrderDetail(c.dataset.orderid, u);
+  });
   document.querySelectorAll('[data-status]').forEach(b=>b.onclick=(e)=>{e.stopPropagation();changeStatus(b.dataset.oid, b.dataset.status);});
-  // reviews
   const starPick = document.getElementById('starPick');
   if(starPick){
     let rating=0;
-    starPick.querySelectorAll('span').forEach(s=>{
-      s.onclick=()=>{rating=+s.dataset.s; starPick.querySelectorAll('span').forEach(x=>x.classList.toggle('on', +x.dataset.s<=rating));};
-    });
+    starPick.querySelectorAll('span').forEach(s=>{ s.onclick=()=>{rating=+s.dataset.s; starPick.querySelectorAll('span').forEach(x=>x.classList.toggle('on', +x.dataset.s<=rating));}; });
     document.getElementById('revSubmit').onclick=()=>{
       const comment=document.getElementById('revComment').value.trim();
       if(!rating) return toast('Поставьте оценку');
@@ -667,36 +544,26 @@ function bindView(u){
       saveReviews(); toast('Отзыв отправлен'); render();
     };
   }
-  // vip order
   document.querySelectorAll('[data-viporder]').forEach(b=>b.onclick=()=>{
     DB.vip.push({id:uid(),userId:u.id,level:b.dataset.viporder,status:'pending',reason:null,createdAt:now()});
     saveVip(); toast('Заявка на ВИП отправлена'); render();
   });
-  // admin users actions
   document.querySelectorAll('[data-editrole]').forEach(b=>b.onclick=()=>openRoleModal(b.dataset.editrole));
   document.querySelectorAll('[data-vipuser]').forEach(b=>b.onclick=()=>openVipAssignModal(b.dataset.vipuser));
   document.querySelectorAll('[data-abonuser]').forEach(b=>b.onclick=()=>openAbonModal(b.dataset.abonuser));
   document.querySelectorAll('[data-banuser]').forEach(b=>b.onclick=()=>openBanModal(b.dataset.banuser));
-  // vip approve/reject/paid
-  document.querySelectorAll('[data-vipapprove]').forEach(b=>b.onclick=()=>{
-    const r=DB.vip.find(x=>x.id===b.dataset.vipapprove); r.status='approved'; saveVip(); toast('Одобрено'); render();
-  });
-  document.querySelectorAll('[data-vipreject]').forEach(b=>b.onclick=()=>{
-    const reason=prompt('Причина отклонения:'); if(reason===null)return;
-    const r=DB.vip.find(x=>x.id===b.dataset.vipreject); r.status='rejected'; r.reason=reason; saveVip(); toast('Отклонено'); render();
-  });
+  document.querySelectorAll('[data-vipapprove]').forEach(b=>b.onclick=()=>{const r=DB.vip.find(x=>x.id===b.dataset.vipapprove);r.status='approved';saveVip();toast('Одобрено');render();});
+  document.querySelectorAll('[data-vipreject]').forEach(b=>b.onclick=()=>{const reason=prompt('Причина отклонения:');if(reason===null)return;const r=DB.vip.find(x=>x.id===b.dataset.vipreject);r.status='rejected';r.reason=reason;saveVip();toast('Отклонено');render();});
   document.querySelectorAll('[data-vippaid]').forEach(b=>b.onclick=()=>{
     const r=DB.vip.find(x=>x.id===b.dataset.vippaid); r.status='paid';
     const cl=DB.users.find(x=>x.id===r.userId);
-    if(cl){ cl.vip=r.level; cl.goldProfile=(r.level==='plat'); }
+    if(cl){cl.vip=r.level;cl.goldProfile=(r.level==='plat');}
     saveVip(); saveUsers(); toast('ВИП активирован'); render();
   });
-  // review reply
   document.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.reply; const inp=document.getElementById('reply_'+id);
     const r=DB.reviews.find(x=>x.id===id); r.adminReply=inp.value.trim(); saveReviews(); toast('Ответ добавлен'); render();
   });
-  // settings save
   const ss=document.getElementById('saveSettings');
   if(ss) ss.onclick=()=>{
     DB.settings.siteText.title=document.getElementById('setTitle').value;
@@ -709,26 +576,18 @@ function bindView(u){
     saveSettings(); toast('Сохранено');
   };
 }
-
-/* ============ ORDER MODAL ============ */
 function openOrderModal(typeId, u){
   const m = MASSAGES.find(x=>x.id===typeId);
   const ab = u.abonement && u.abonement.remaining>0 && u.abonement.until>now();
-  MODAL = `
-    <div class="modal-bg"><div class="modal">
-      <h2>Заказ: ${m.name}</h2>
-      <p class="muted" style="margin-bottom:14px">${m.desc}</p>
-      ${ab?`<div class="notice ok">Доступен абонемент: осталось ${u.abonement.remaining} бесплатных (${u.abonement.duration} мин).</div>`:''}
-      <div class="field"><label>Дата и время</label><input id="ordWhen" type="datetime-local"></div>
-      <div class="field"><label>Длительность (мин)</label><input id="ordDur" type="number" value="${ab?u.abonement.duration:60}" min="15" step="15"></div>
-      ${typeId==='other'?`<div class="field"><label>Опишите массаж</label><textarea id="ordOther" rows="2"></textarea></div>`:''}
-      <div class="notice bad">Подтверждая заказ, вы соглашаетесь оплатить массаж на месте. При неоплате аккаунт будет заблокирован.</div>
-      <div class="row" style="margin-top:14px">
-        <button class="btn" id="ordConfirm">Подтвердить и заказать</button>
-        <button class="btn sec" id="modalClose">Назад</button>
-      </div>
-    </div></div>`;
-  document.body.insertAdjacentHTML('beforeend', MODAL);
+  const html = `<div class="modal-bg"><div class="modal"><h2>Заказ: ${m.name}</h2>
+    <p class="muted" style="margin-bottom:14px">${m.desc}</p>
+    ${ab?`<div class="notice ok">Доступен абонемент: осталось ${u.abonement.remaining} бесплатных (${u.abonement.duration} мин).</div>`:''}
+    <div class="field"><label>Дата и время</label><input id="ordWhen" type="datetime-local"></div>
+    <div class="field"><label>Длительность (мин)</label><input id="ordDur" type="number" value="${ab?u.abonement.duration:60}" min="15" step="15"></div>
+    ${typeId==='other'?`<div class="field"><label>Опишите массаж</label><textarea id="ordOther" rows="2"></textarea></div>`:''}
+    <div class="notice bad">Подтверждая заказ, вы соглашаетесь оплатить массаж на месте. При неоплате аккаунт будет заблокирован.</div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="ordConfirm">Подтвердить и заказать</button><button class="btn sec" id="modalClose">Назад</button></div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
   document.getElementById('modalClose').onclick=closeModal;
   document.getElementById('ordConfirm').onclick=()=>{
     const whenVal = document.getElementById('ordWhen').value;
@@ -737,197 +596,115 @@ function openOrderModal(typeId, u){
     const dur = +document.getElementById('ordDur').value;
     const otherText = typeId==='other'?document.getElementById('ordOther').value.trim():null;
     if(typeId==='other' && !otherText) return toast('Опишите массаж');
-    // check active order
     const active = DB.orders.find(o=>o.userId===u.id && !['done','cancelled'].includes(o.status));
     if(active) return toast('У вас уже есть активный заказ');
-    // use abonement?
     let usedAbon = false;
-    if(ab && dur===u.abonement.duration){
-      usedAbon = true;
-      u.abonement.remaining--;
-      if(u.abonement.remaining<=0) u.abonement=null;
-      saveUsers();
-    }
+    if(ab && dur===u.abonement.duration){ usedAbon = true; u.abonement.remaining--; if(u.abonement.remaining<=0) u.abonement=null; saveUsers(); }
     const num = DB.orders.length+1;
-    DB.orders.push({
-      id:uid(), num, userId:u.id, type:typeId, otherText,
-      when, duration:dur, status:'created',
-      acceptedBy:null, abonementUsed:usedAbon,
-      createdAt:now()
-    });
-    saveOrders();
-    closeModal();
-    toast('Заказ создан');
-    VIEW='my_orders'; render();
+    DB.orders.push({id:uid(), num, userId:u.id, type:typeId, otherText, when, duration:dur, status:'created', acceptedBy:null, abonementUsed:usedAbon, createdAt:now()});
+    saveOrders(); closeModal(); toast('Заказ создан'); VIEW='my_orders'; render();
   };
 }
-
-/* ---------- ORDER DETAIL (client) ---------- */
 function openOrderDetail(oid, u){
-  const o = DB.orders.find(x=>x.id===oid);
-  if(!o) return;
+  const o = DB.orders.find(x=>x.id===oid); if(!o) return;
   const m = o.type==='other'?{name:'Другое: '+(o.otherText||'')}:MASSAGES.find(x=>x.id===o.type);
   const master = DB.users.find(x=>x.id===o.acceptedBy);
   let inviteBanner = '';
   if(o.status==='ready') inviteBanner = `<div class="invite-banner"><b>Массажист готов к работе с Вами!</b><br>Подтвердите, что готовы к массажу и обязуетесь оплатить.</div>`;
   const cancelBtn = !['done','cancelled'].includes(o.status)?`<button class="btn danger" id="ordCancel">Отменить</button>`:'';
-  MODAL = `<div class="modal-bg"><div class="modal">
-    <h2>Заказ #${o.num}</h2>
-    ${inviteBanner}
+  const html = `<div class="modal-bg"><div class="modal"><h2>Заказ #${o.num}</h2>${inviteBanner}
     <div class="stat-row"><span>Статус</span><b class="tag ${STATUS_COLOR[o.status]}">${STATUS[o.status]}</b></div>
     ${master?`<div class="stat-row"><span>Мастер</span><b>${master.fio}</b></div>`:''}
     <div class="stat-row"><span>Тип</span><b>${m?m.name:'—'}</b></div>
     <div class="stat-row"><span>Дата и время</span><b>${fmtDate(o.when)}</b></div>
     <div class="stat-row"><span>Длительность</span><b>${o.duration} мин</b></div>
     ${o.abonementUsed?'<div class="stat-row"><span>Абонемент</span><b class="gold">Использован</b></div>':''}
-    <div class="row" style="margin-top:16px">
-      <button class="btn sec" id="modalClose">Назад</button>
-      ${cancelBtn}
-    </div>
-  </div></div>`;
-  document.body.insertAdjacentHTML('beforeend', MODAL);
+    <div class="row" style="margin-top:16px"><button class="btn sec" id="modalClose">Назад</button>${cancelBtn}</div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
   document.getElementById('modalClose').onclick=closeModal;
   const cb=document.getElementById('ordCancel');
   if(cb) cb.onclick=()=>{
     o.status='cancelled';
     if(o.abonementUsed){
       const cl=DB.users.find(x=>x.id===o.userId);
-      if(cl){
-        if(cl.abonement){ cl.abonement.remaining++; }
-        else cl.abonement={remaining:1,duration:o.duration,until:now()+30*24*3600*1000};
-        saveUsers();
-      }
+      if(cl){ if(cl.abonement) cl.abonement.remaining++; else cl.abonement={remaining:1,duration:o.duration,until:now()+30*24*3600*1000}; saveUsers(); }
     }
     saveOrders(); closeModal(); toast('Заказ отменён'); render();
   };
 }
-
-/* ---------- ADMIN: ACCEPT ORDER (from card click) ---------- */
-// Override: in admin_orders, clicking card opens detail with accept button
 function openAdminOrderDetail(oid, u){
-  const o = DB.orders.find(x=>x.id===oid);
-  if(!o) return;
+  const o = DB.orders.find(x=>x.id===oid); if(!o) return;
   const cl = DB.users.find(x=>x.id===o.userId)||{};
   const m = o.type==='other'?{name:'Другое: '+(o.otherText||'')}:MASSAGES.find(x=>x.id===o.type);
-  // role check
   let canAccept = true;
-  if(u.role==='master'){
-    if(cl.vip || o.type==='expensive') canAccept=false;
-  }
-  if(u.role==='master_vip' || u.role==='moderator' || u.role==='admin' || u.role==='main_admin') canAccept=true;
+  if(u.role==='master' && (cl.vip || o.type==='expensive')) canAccept=false;
   const vipBadge = cl.vip?`<span class="vip-badge vip-${cl.vip}">${vipLabel(cl.vip)}</span>`:'';
-  MODAL = `<div class="modal-bg"><div class="modal">
-    <h2>Заказ #${o.num} ${vipBadge}</h2>
+  const html = `<div class="modal-bg"><div class="modal"><h2>Заказ #${o.num} ${vipBadge}</h2>
     <div class="stat-row"><span>Клиент</span><b>${cl.fio||'—'}</b></div>
     <div class="stat-row"><span>ID клиента</span><b class="muted">${cl.id||'—'}</b></div>
     <div class="stat-row"><span>Тип</span><b>${m?m.name:'—'}</b></div>
     <div class="stat-row"><span>Длительность</span><b>${o.duration} мин</b></div>
     <div class="stat-row"><span>Начало</span><b>${fmtDate(o.when)}</b></div>
     ${!canAccept?`<div class="notice bad">Ваш ранг не позволяет взять заказ данного уровня.</div>`:''}
-    <div class="row" style="margin-top:16px">
-      ${canAccept?`<button class="btn ok" id="acceptBtn">Принять</button>`:''}
-      <button class="btn sec" id="modalClose">Назад</button>
-    </div>
-  </div></div>`;
-  document.body.insertAdjacentHTML('beforeend', MODAL);
+    <div class="row" style="margin-top:16px">${canAccept?`<button class="btn ok" id="acceptBtn">Принять</button>`:''}<button class="btn sec" id="modalClose">Назад</button></div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
   document.getElementById('modalClose').onclick=closeModal;
   const ab=document.getElementById('acceptBtn');
-  if(ab) ab.onclick=()=>{
-    o.acceptedBy=u.id; o.status='accepted'; saveOrders(); closeModal(); toast('Заказ принят'); VIEW='admin_accepted'; render();
-  };
+  if(ab) ab.onclick=()=>{ o.acceptedBy=u.id; o.status='accepted'; saveOrders(); closeModal(); toast('Заказ принят'); VIEW='admin_accepted'; render(); };
 }
-
-/* ---------- CHANGE STATUS ---------- */
 function changeStatus(oid, st){
   const o=DB.orders.find(x=>x.id===oid); if(!o)return;
   if(st==='cancelled'){
     o.status='cancelled';
     if(o.abonementUsed){
       const cl=DB.users.find(x=>x.id===o.userId);
-      if(cl){
-        if(cl.abonement){ cl.abonement.remaining++; }
-        else cl.abonement={remaining:1,duration:o.duration,until:now()+30*24*3600*1000};
-        saveUsers();
-      }
+      if(cl){ if(cl.abonement) cl.abonement.remaining++; else cl.abonement={remaining:1,duration:o.duration,until:now()+30*24*3600*1000}; saveUsers(); }
     }
     saveOrders(); toast('Заказ отменён'); render(); return;
   }
   o.status=st; saveOrders(); toast('Статус: '+STATUS[st]); render();
 }
-
-/* ---------- ROLE MODAL ---------- */
 function openRoleModal(userId){
   const target=DB.users.find(x=>x.id===userId);
   const roles=['user','master','master_vip','moderator','admin'];
-  MODAL=`<div class="modal-bg"><div class="modal">
-    <h2>Роль: ${target.fio}</h2>
+  const html = `<div class="modal-bg"><div class="modal"><h2>Роль: ${target.fio}</h2>
     <div class="field"><label>Роль</label><select id="roleSel">${roles.map(r=>`<option value="${r}" ${target.role===r?'selected':''}>${r==='user'?'Пользователь':roleLabel(r)}</option>`).join('')}</select></div>
-    <div class="row"><button class="btn" id="saveRole">Сохранить</button><button class="btn sec" id="modalClose">Назад</button></div>
-  </div></div>`;
-  document.body.insertAdjacentHTML('beforeend',MODAL);
+    <div class="row"><button class="btn" id="saveRole">Сохранить</button><button class="btn sec" id="modalClose">Назад</button></div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
   document.getElementById('modalClose').onclick=closeModal;
-  document.getElementById('saveRole').onclick=()=>{
-    target.role=document.getElementById('roleSel').value; saveUsers(); closeModal(); toast('Роль изменена'); render();
-  };
+  document.getElementById('saveRole').onclick=()=>{ target.role=document.getElementById('roleSel').value; saveUsers(); closeModal(); toast('Роль изменена'); render(); };
 }
-
-/* ---------- VIP ASSIGN MODAL ---------- */
 function openVipAssignModal(userId){
   const target=DB.users.find(x=>x.id===userId);
-  MODAL=`<div class="modal-bg"><div class="modal">
-    <h2>ВИП: ${target.fio}</h2>
-    <div class="field"><label>Уровень</label><select id="vipSel">
-      <option value="">Нет</option>
-      <option value="nish" ${target.vip==='nish'?'selected':''}>Нищ</option>
-      <option value="gold" ${target.vip==='gold'?'selected':''}>Голда</option>
-      <option value="plat" ${target.vip==='plat'?'selected':''}>Платинум</option>
-    </select></div>
-    <div class="row"><button class="btn" id="saveVip">Сохранить</button><button class="btn sec" id="modalClose">Назад</button></div>
-  </div></div>`;
-  document.body.insertAdjacentHTML('beforeend',MODAL);
+  const html = `<div class="modal-bg"><div class="modal"><h2>ВИП: ${target.fio}</h2>
+    <div class="field"><label>Уровень</label><select id="vipSel"><option value="">Нет</option><option value="nish" ${target.vip==='nish'?'selected':''}>Нищ</option><option value="gold" ${target.vip==='gold'?'selected':''}>Голда</option><option value="plat" ${target.vip==='plat'?'selected':''}>Платинум</option></select></div>
+    <div class="row"><button class="btn" id="saveVip">Сохранить</button><button class="btn sec" id="modalClose">Назад</button></div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
   document.getElementById('modalClose').onclick=closeModal;
-  document.getElementById('saveVip').onclick=()=>{
-    const v=document.getElementById('vipSel').value;
-    target.vip=v||null; target.goldProfile=(v==='plat'); saveUsers(); closeModal(); toast('ВИП обновлён'); render();
-  };
+  document.getElementById('saveVip').onclick=()=>{ const v=document.getElementById('vipSel').value; target.vip=v||null; target.goldProfile=(v==='plat'); saveUsers(); closeModal(); toast('ВИП обновлён'); render(); };
 }
-
-/* ---------- ABONEMENT MODAL ---------- */
 function openAbonModal(userId){
   const target=DB.users.find(x=>x.id===userId);
   const ab=target.abonement;
-  MODAL=`<div class="modal-bg"><div class="modal">
-    <h2>Абонемент: ${target.fio}</h2>
+  const html = `<div class="modal-bg"><div class="modal"><h2>Абонемент: ${target.fio}</h2>
     ${ab&&ab.remaining>0?`<div class="notice ok">Текущий: осталось ${ab.remaining} по ${ab.duration} мин (до ${fmtDate(ab.until)})</div>`:'<div class="notice">Абонемента нет.</div>'}
-    <div class="field"><label>Количество бесплатных массажей</label><input id="abCnt" type="number" min="1" value="5"></div>
-    <div class="field"><label>Длительность одного (мин)</label><input id="abDur" type="number" min="15" step="15" value="60"></div>
-    <div class="field"><label>Срок действия (дней)</label><input id="abDays" type="number" min="1" value="30"></div>
-    <div class="row"><button class="btn" id="saveAb">Выдать</button>${ab?`<button class="btn danger" id="delAb">Удалить</button>`:''}<button class="btn sec" id="modalClose">Назад</button></div>
-  </div></div>`;
-  document.body.insertAdjacentHTML('beforeend',MODAL);
+    <div class="field"><label>Количество бесплатных</label><input id="abCnt" type="number" min="1" value="5"></div>
+    <div class="field"><label>Длительность (мин)</label><input id="abDur" type="number" min="15" step="15" value="60"></div>
+    <div class="field"><label>Срок (дней)</label><input id="abDays" type="number" min="1" value="30"></div>
+    <div class="row"><button class="btn" id="saveAb">Выдать</button>${ab?`<button class="btn danger" id="delAb">Удалить</button>`:''}<button class="btn sec" id="modalClose">Назад</button></div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
   document.getElementById('modalClose').onclick=closeModal;
-  document.getElementById('saveAb').onclick=()=>{
-    target.abonement={
-      remaining:+document.getElementById('abCnt').value,
-      duration:+document.getElementById('abDur').value,
-      until:now()+(+document.getElementById('abDays').value)*24*3600*1000
-    };
-    saveUsers(); closeModal(); toast('Абонемент выдан'); render();
-  };
+  document.getElementById('saveAb').onclick=()=>{ target.abonement={remaining:+document.getElementById('abCnt').value,duration:+document.getElementById('abDur').value,until:now()+(+document.getElementById('abDays').value)*24*3600*1000}; saveUsers(); closeModal(); toast('Абонемент выдан'); render(); };
   const d=document.getElementById('delAb');
   if(d) d.onclick=()=>{ target.abonement=null; saveUsers(); closeModal(); toast('Абонемент удалён'); render(); };
 }
-
-/* ---------- BAN MODAL ---------- */
 function openBanModal(userId){
   const target=DB.users.find(x=>x.id===userId);
-  MODAL=`<div class="modal-bg"><div class="modal">
-    <h2>Бан: ${target.fio}</h2>
+  const html = `<div class="modal-bg"><div class="modal"><h2>Бан: ${target.fio}</h2>
     <div class="field"><label>Причина</label><input id="banReason" placeholder="Причина бана"></div>
     <div class="field"><label>Дата окончания</label><input id="banUntil" type="datetime-local"></div>
-    <div class="row"><button class="btn danger" id="saveBan">Забанить</button><button class="btn sec" id="modalClose">Назад</button></div>
-  </div></div>`;
-  document.body.insertAdjacentHTML('beforeend',MODAL);
+    <div class="row"><button class="btn danger" id="saveBan">Забанить</button><button class="btn sec" id="modalClose">Назад</button></div></div></div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
   document.getElementById('modalClose').onclick=closeModal;
   document.getElementById('saveBan').onclick=()=>{
     const reason=document.getElementById('banReason').value.trim();
@@ -937,29 +714,13 @@ function openBanModal(userId){
     saveBan(); closeModal(); toast('Пользователь забанен'); render();
   };
 }
-
-function closeModal(){
-  document.querySelectorAll('.modal-bg').forEach(m=>m.remove());
-}
+function closeModal(){ document.querySelectorAll('.modal-bg').forEach(m=>m.remove()); }
 
 /* ============ INIT ============ */
 (async function init(){
   try{
     await loadDB();
     tryAutoLogin();
-    // override order card click for admin_orders → admin detail
-    const origBind = bindView;
-    render();
-    // patch: after render in admin_orders, rebind
-    const _drawView = drawView;
-    drawView = function(u){
-      _drawView(u);
-      if(isAdmin(u) && VIEW==='admin_orders'){
-        document.querySelectorAll('[data-orderid]').forEach(c=>{
-          c.onclick=()=>openAdminOrderDetail(c.dataset.orderid, u);
-        });
-      }
-    };
     render();
   }catch(e){
     document.getElementById('app').innerHTML = `<div class="card" style="margin:40px auto;max-width:500px"><h2>Ошибка загрузки</h2><p class="muted">${e.message}</p><button class="btn" onclick="location.reload()">Повторить</button></div>`;
