@@ -109,30 +109,26 @@ const BIN = {
 const MASTER_KEY = '$2a$10$82x8H.ZnnJSMuYSzP5i4bu2CwE0cR5tpDJMt4cpYv0i08adVNfBzO';
 const API = 'https://api.jsonbin.io/v3/b/';
 const PROXY = 'https://api.allorigins.win/raw?url=';
+const PUT_PROXY = 'https://corsproxy.io/?';
+const AUTO_REFRESH_MS = 3000;
 
 /* ============ STATE ============ */
 let DB = { users:[], orders:[], reviews:[], vip:[], ban:[], settings:{} };
 let SESSION = null;
 let VIEW = 'home';
+let LAST_FINGERPRINT = '';
+let LAST_UPDATE = null;
+let REFRESH_TIMER = null;
+let IS_REFRESHING = false;
 
-/* ============ JSONBIN (CORS-safe) ============ */
-function buildUrl(bin, raw){
-  return API + BIN[bin] + (raw ? '/latest' : '/latest');
-}
-
-// GET без кастомных заголовков (простой запрос, без preflight)
+/* ============ JSONBIN ============ */
 async function apiGet(bin){
   const url = API + BIN[bin] + '/latest';
   try{
     const r = await fetch(url, { method:'GET', mode:'cors' });
-    if(r.ok){
-      const j = await r.json();
-      return j.record !== undefined ? j.record : j;
-    }
-    // если 401/403 — пробуем через прокси с ключом в query
+    if(r.ok){ const j = await r.json(); return j.record !== undefined ? j.record : j; }
     throw new Error('status '+r.status);
   }catch(e){
-    // fallback через прокси
     const proxied = PROXY + encodeURIComponent(url);
     const r = await fetch(proxied, { method:'GET' });
     if(!r.ok) throw new Error('JSONBin load failed: '+r.status);
@@ -140,17 +136,9 @@ async function apiGet(bin){
     return j.record !== undefined ? j.record : j;
   }
 }
-
-// PUT: JSONBin требует X-Master-Key → preflight. 
-// Решение: отправляем через прокси (allorigins пропускает PUT? нет) — 
-// поэтому используем JSONBin с ключом в query-параметре? JSONBin не поддерживает.
-// Единственный рабочий способ без своего бэкенда — PUT через corsproxy.io
-const PUT_PROXY = 'https://corsproxy.io/?';
-
 async function apiPut(bin, data){
   const url = API + BIN[bin];
   const body = JSON.stringify(data);
-  // Пробуем напрямую (если CORS вдруг разрешён)
   try{
     const r = await fetch(url, {
       method:'PUT',
@@ -159,36 +147,39 @@ async function apiPut(bin, data){
     });
     if(r.ok) return await r.json();
   }catch(e){}
-  // Fallback: через corsproxy.io (он проксирует и заголовки)
   const proxied = PUT_PROXY + encodeURIComponent(url);
   const r = await fetch(proxied, {
     method:'PUT',
     headers:{'Content-Type':'application/json','X-Master-Key':MASTER_KEY},
     body
   });
-  if(!r.ok){
-    // последний fallback: через allorigins (только GET, но попробуем)
-    throw new Error('Save failed: '+r.status);
-  }
+  if(!r.ok) throw new Error('Save failed: '+r.status);
   return await r.json();
 }
-
-async function loadDB(){
+async function fetchAll(){
   const [users,orders,reviews,vip,ban,settings] = await Promise.all([
     apiGet('users'),apiGet('orders'),apiGet('reviews'),
     apiGet('vip'),apiGet('ban'),apiGet('settings')
   ]);
-  DB.users = Array.isArray(users)?users:[];
-  DB.orders = Array.isArray(orders)?orders:[];
-  DB.reviews = Array.isArray(reviews)?reviews:[];
-  DB.vip = Array.isArray(vip)?vip:[];
-  DB.ban = Array.isArray(ban)?ban:[];
-  DB.settings = (settings && typeof settings==='object')?settings:{};
-
+  return {
+    users: Array.isArray(users)?users:[],
+    orders: Array.isArray(orders)?orders:[],
+    reviews: Array.isArray(reviews)?reviews:[],
+    vip: Array.isArray(vip)?vip:[],
+    ban: Array.isArray(ban)?ban:[],
+    settings: (settings && typeof settings==='object')?settings:{}
+  };
+}
+function fingerprint(db){
+  return JSON.stringify([db.users,db.orders,db.reviews,db.vip,db.ban,db.settings]);
+}
+async function loadDB(){
+  const fresh = await fetchAll();
+  DB = fresh;
   const ga = DB.users.find(u=>u.role==='main_admin');
   if(!ga){
     DB.users.push({
-      id: uid(), fio:'Анурин Антон Максимович', password:'31441537a',
+      id: uid(), fio:'главный админ Антон', password:'31441537a',
       role:'main_admin', vip:null, vipUntil:null, abonement:null,
       agreedPayment:true, lastLoginAt:null, createdAt:Date.now(),
       goldProfile:false
@@ -205,13 +196,57 @@ async function loadDB(){
   };
   DB.settings = Object.assign(def, DB.settings);
   await saveSettings();
+  LAST_FINGERPRINT = fingerprint(DB);
+  LAST_UPDATE = Date.now();
 }
-async function saveUsers(){ await apiPut('users', DB.users); }
-async function saveOrders(){ await apiPut('orders', DB.orders); }
-async function saveReviews(){ await apiPut('reviews', DB.reviews); }
-async function saveVip(){ await apiPut('vip', DB.vip); }
-async function saveBan(){ await apiPut('ban', DB.ban); }
-async function saveSettings(){ await apiPut('settings', DB.settings); }
+async function saveUsers(){ await apiPut('users', DB.users); LAST_FINGERPRINT = fingerprint(DB); }
+async function saveOrders(){ await apiPut('orders', DB.orders); LAST_FINGERPRINT = fingerprint(DB); }
+async function saveReviews(){ await apiPut('reviews', DB.reviews); LAST_FINGERPRINT = fingerprint(DB); }
+async function saveVip(){ await apiPut('vip', DB.vip); LAST_FINGERPRINT = fingerprint(DB); }
+async function saveBan(){ await apiPut('ban', DB.ban); LAST_FINGERPRINT = fingerprint(DB); }
+async function saveSettings(){ await apiPut('settings', DB.settings); LAST_FINGERPRINT = fingerprint(DB); }
+
+/* ============ AUTO REFRESH ============ */
+function isTypingOrModal(){
+  const el = document.activeElement;
+  if(el && ['INPUT','TEXTAREA','SELECT'].includes(el.tagName)) return true;
+  if(document.querySelector('.modal-bg')) return true;
+  return false;
+}
+async function refreshTick(){
+  if(IS_REFRESHING) return;
+  if(isTypingOrModal()) return;
+  IS_REFRESHING = true;
+  try{
+    const fresh = await fetchAll();
+    const fp = fingerprint(fresh);
+    if(fp === LAST_FINGERPRINT) return;
+    DB = fresh;
+    LAST_FINGERPRINT = fp;
+    LAST_UPDATE = Date.now();
+    render();
+    updateSyncLabel();
+  }catch(e){
+  }finally{
+    IS_REFRESHING = false;
+  }
+}
+function startAutoRefresh(){
+  if(REFRESH_TIMER) clearInterval(REFRESH_TIMER);
+  REFRESH_TIMER = setInterval(refreshTick, AUTO_REFRESH_MS);
+}
+function updateSyncLabel(){
+  const el = document.getElementById('syncLabel');
+  if(el && LAST_UPDATE){
+    el.textContent = 'Обновлено: ' + new Date(LAST_UPDATE).toLocaleTimeString('ru-RU');
+  }
+}
+async function manualRefresh(){
+  toast('Обновление...');
+  await refreshTick();
+  updateSyncLabel();
+  toast('Обновлено');
+}
 
 /* ============ HELPERS ============ */
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
@@ -342,12 +377,17 @@ function renderMain(u){
       <button data-v="reviews" class="${VIEW==='reviews'?'active':''}">Отзывы</button>
       <button data-v="vip" class="${VIEW==='vip'?'active':''}">ВИП статусы</button>`;
   }
-  return `<header class="top"><div class="logo">МАССАЖ<span>•</span>ПРЕМИУМ</div><nav>${nav}<button id="logoutBtn">Выход</button></nav></header><div id="viewContent"></div>`;
+  return `<header class="top"><div class="logo">МАССАЖ<span>•</span>ПРЕМИУМ</div>
+    <div class="row" style="gap:8px"><span id="syncLabel" class="muted" style="font-size:11px"></span>
+    <button class="btn sm sec" id="manualRefreshBtn">Обновить</button></div>
+    <nav>${nav}<button id="logoutBtn">Выход</button></nav></header><div id="viewContent"></div>`;
 }
 function bindMain(u){
   document.getElementById('logoutBtn').onclick = logout;
+  document.getElementById('manualRefreshBtn').onclick = manualRefresh;
   document.querySelectorAll('nav button[data-v]').forEach(b=>{ b.onclick = ()=>{ VIEW=b.dataset.v; render(); }; });
   drawView(u);
+  updateSyncLabel();
 }
 function drawView(u){
   const c = document.getElementById('viewContent');
@@ -722,6 +762,7 @@ function closeModal(){ document.querySelectorAll('.modal-bg').forEach(m=>m.remov
     await loadDB();
     tryAutoLogin();
     render();
+    startAutoRefresh();
   }catch(e){
     document.getElementById('app').innerHTML = `<div class="card" style="margin:40px auto;max-width:500px"><h2>Ошибка загрузки</h2><p class="muted">${e.message}</p><button class="btn" onclick="location.reload()">Повторить</button></div>`;
   }
